@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OracleFramework Condition="'$(OracleFramework)' == ''">net8.0</OracleFramework>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(OracleFramework)</TargetFramework>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="out*/**" />
+  </ItemGroup>
+
+</Project>

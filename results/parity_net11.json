@@ -1,0 +1,53 @@
+{
+ "suites": {
+  "arithmetic": {
+   "cases": 5000000,
+   "results": {
+    "Python": {
+     "identical": 4999944,
+     "different error": 56
+    },
+    "TypeScript": {
+     "identical": 4999944,
+     "different error": 56
+    }
+   },
+   "examples": {
+    "Python: different error: rem": [
+     "rem|18446744073709.551615|0.000000050000000000000000000||",
+     "ERR:overflow",
+     "0.000000000000000000000000000"
+    ],
+    "TypeScript: different error: rem": [
+     "rem|18446744073709.551615|0.000000050000000000000000000||",
+     "ERR:overflow",
+     "0.000000000000000000000000000"
+    ]
+   }
+  },
+  "double": {
+   "cases": 5000000,
+   "results": {
+    "Python": {
+     "identical": 5000000
+    },
+    "TypeScript": {
+     "identical": 5000000
+    }
+   },
+   "examples": {}
+  },
+  "json": {
+   "cases": 1000000,
+   "results": {
+    "Python": {
+     "identical": 1000000
+    },
+    "TypeScript": {
+     "identical": 1000000
+    }
+   },
+   "examples": {}
+  }
+ }
+}
