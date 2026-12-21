@@ -1,0 +1,12 @@
+[
+  {"name": "two lines, money-like", "body": "{\"lines\":[{\"qty\":3,\"unitPrice\":19.99,\"discountPct\":10,\"taxPct\":20},{\"qty\":1,\"unitPrice\":4.50,\"discountPct\":0,\"taxPct\":5.5}]}"},
+  {"name": "trailing zeros are kept", "body": "{\"lines\":[{\"qty\":2.0,\"unitPrice\":1.50,\"discountPct\":0.0,\"taxPct\":20.00}]}"},
+  {"name": "discount that does not divide", "body": "{\"lines\":[{\"qty\":7,\"unitPrice\":0.99,\"discountPct\":33.333,\"taxPct\":19.6}]}"},
+  {"name": "banker's rounding of the tax", "body": "{\"lines\":[{\"qty\":1,\"unitPrice\":0.25,\"discountPct\":0,\"taxPct\":10},{\"qty\":1,\"unitPrice\":0.35,\"discountPct\":0,\"taxPct\":10}]}"},
+  {"name": "many small lines, rounding per line against once", "body": "{\"lines\":[{\"qty\":1,\"unitPrice\":0.10,\"discountPct\":0,\"taxPct\":5},{\"qty\":1,\"unitPrice\":0.10,\"discountPct\":0,\"taxPct\":5},{\"qty\":1,\"unitPrice\":0.10,\"discountPct\":0,\"taxPct\":5},{\"qty\":1,\"unitPrice\":0.10,\"discountPct\":0,\"taxPct\":5}]}"},
+  {"name": "29 digits (the 96-bit limit)", "body": "{\"lines\":[{\"qty\":1,\"unitPrice\":79228162514264337593543950335,\"discountPct\":0,\"taxPct\":0}]}"},
+  {"name": "overflow", "body": "{\"lines\":[{\"qty\":1000000000000000,\"unitPrice\":79228162514265.0,\"discountPct\":0,\"taxPct\":0}]}"},
+  {"name": "tiny prices, scale 28", "body": "{\"lines\":[{\"qty\":3,\"unitPrice\":0.0000000000000000000000000001,\"discountPct\":0,\"taxPct\":20}]}"},
+  {"name": "negative line (credit note)", "body": "{\"lines\":[{\"qty\":-2,\"unitPrice\":12.345,\"discountPct\":5,\"taxPct\":20}]}"},
+  {"name": "empty invoice", "body": "{\"lines\":[]}"}
+]
