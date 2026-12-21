@@ -1,0 +1,86 @@
+name: release-sync
+# Keeps this repository's tags aligned with the netdecimal releases, without any secret that reaches into the other repository.
+# It reads the latest netdecimal release (public), installs exactly that version from PyPI and npm, replays the reference app
+# against real .NET 8, and only if every scenario is identical creates the tag vX.Y.Z and a GitHub Release here.
+# The tag therefore means "checked against netdecimal X.Y.Z", not only "same number".
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "netdecimal version to check (empty: the latest release)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the tag and the release in this repository only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Which version, and is there work to do
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "$REQUESTED" ]; then version="${REQUESTED#v}"; else
+            version="$(gh release view --repo sebastien6/netdecimal --json tagName --jq .tagName)"; version="${version#v}"; fi
+          case "$version" in *[!0-9.]*|''|.*|*.|*..*) echo "not a version: $version"; exit 2;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$version already exists here"; echo "todo=false" >> "$GITHUB_OUTPUT"; else echo "todo=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        if: steps.v.outputs.todo == 'true'
+        with:
+          dotnet-version: "8.0.x"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: steps.v.outputs.todo == 'true'
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.v.outputs.todo == 'true'
+        with:
+          node-version: 22
+      - name: Install exactly that version from PyPI and npm
+        if: steps.v.outputs.todo == 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/venv"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            "$RUNNER_TEMP/venv/bin/pip" install --only-binary=:all: "netdecimal==$VERSION" && break
+            echo "not on PyPI yet, waiting"; sleep 30
+          done
+          (cd reference-app/node && npm init -y >/dev/null && for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            npm install --ignore-scripts "netdecimal@$VERSION" && break; echo "not on npm yet, waiting"; sleep 30; done)
+          "$RUNNER_TEMP/venv/bin/python" -c "import netdecimal; assert netdecimal.__version__ == '$VERSION', netdecimal.__version__; print(netdecimal.BACKEND)"
+          test "$(node -p "require('./reference-app/node/node_modules/netdecimal/package.json').version")" = "$VERSION"
+      - name: Replay the reference app against real .NET 8
+        if: steps.v.outputs.todo == 'true'
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/venv/bin/python" reference-app/run.py | tee "$RUNNER_TEMP/reference-app.txt"
+      - name: Tag and release (this repository only)
+        if: steps.v.outputs.todo == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" "$RUNNER_TEMP/reference-app.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Checked against netdecimal $VERSION" \
+            --notes "The packages netdecimal $VERSION from PyPI and npm answer every reference-app scenario byte for byte like real .NET 8. Result attached."
