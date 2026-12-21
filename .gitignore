@@ -3,3 +3,6 @@ __pycache__/
 obj/
 bin/
 *.pyc
+reference-app/node/node_modules/
+reference-app/csharp/bin/
+reference-app/csharp/obj/
