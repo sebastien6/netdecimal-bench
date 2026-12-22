@@ -27,6 +27,20 @@ Clone this repository **next to** netdecimal (or set `NETDECIMAL_REPO`), build n
 The oracle sources (`Oracle.csproj`, the generators, the JSON oracle) stay in the netdecimal repository, where its own CI uses them.
 More .NET runtimes: `DOTNET_ORACLE_ROOT` (default `~/.dotnet-oracle`) is searched next to `/usr/bin/dotnet`; Microsoft's `dotnet-install.sh` fills it.
 
+## Updating the results for a new netdecimal version
+
+Everything runs on your machine, nothing in CI. The test suites live in netdecimal (`tools/parity`, `tools/live_oracle`): a feature that adds a suite there appears here by itself.
+
+    cd netdecimal && git switch --detach vX.Y.Z && make build && make node     # the version to measure, built
+    cd ../netdecimal-bench
+    export NETDECIMAL_REPO=../netdecimal
+    $NETDECIMAL_REPO/.venv/bin/python bench/run_all.py                         # parity, accuracy and perf on every installed .NET runtime
+    git switch -c results/vX.Y.Z && git add results && git commit -m "results: netdecimal vX.Y.Z" && git push -u origin results/vX.Y.Z
+
+`run_all.py` refuses a netdecimal checkout with uncommitted changes, writes `results/provenance.json` (netdecimal version and commit, machine, runtimes, options, date) and
+exits non-zero on any difference that is not a documented one. `main` is protected: open a pull request.
+Use `--only 3.1,8,11` or `--skip perf` for a partial run; a quiet machine matters for `perf`.
+
 ## Library comparison
 
 Libraries are installed under `work/competitors/` (git-ignored): `npm install --ignore-scripts decimal.js bignumber.js decimal.js-light big.js` in `node/`, and a Python 3.13 venv `py313/` with `pythonnet` and `decimalfp`.
