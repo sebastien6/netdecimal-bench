@@ -1,9 +1,9 @@
 """One parity chart per installed .NET runtime: netdecimal (Python and TypeScript) against that runtime's System.Decimal and Newtonsoft.Json.
 
-    python tools/parity/per_runtime.py [--millions 5] [--jobs 4] [--only 3.1,8,11] [--results benchmarks/results] [--out target/parity-runtimes]
+    python tools/parity/per_runtime.py [--millions 5] [--jobs 4] [--only 3.1,8,11] [--results results] [--out target/parity-runtimes]
 
 Needs a built extension (``make build``) and a built ``node/`` (``make node``). Builds the two oracles once against .NET Core 3.1, runs
-``run.py`` for every runtime with ``--fx-version``, and draws ``<results>/parity_net<version>.png`` (and the ``.json`` next to it).
+``run.py`` for every runtime with ``--fx-version``, and draws ``<results>/parity/net<version>.png`` (and the ``.json`` next to it).
 The ``dotnet=`` the packages imitate for the (decimal)double cast follows the runtime: the exact cast from .NET 11, the 15-digit one before.
 """
 
@@ -40,7 +40,7 @@ def build_wire(out: Path) -> Path:
 
 def one(version: str, exe: Path, root: Path, arith: Path, wire: Path, millions: float, results: Path, out: Path) -> str:
     name = label(version)
-    data, png = results / f"parity_{name}.json", results / f"parity_{name}.png"
+    data, png = results / "parity" / f"{name}.json", results / "parity" / f"{name}.png"
     major = int(version.split(".")[0])
     log = out / f"parity_{name}.log"
     with log.open("w") as f:
@@ -69,7 +69,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=WORK / "parity-runtimes")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    args.results.mkdir(parents=True, exist_ok=True)
+    (args.results / "parity").mkdir(parents=True, exist_ok=True)
     want = {w.strip() for w in args.only.split(",") if w.strip()}
     found = [r for r in runtimes() if not want or r[0].rsplit(".", 1)[0] in want or r[0].split(".")[0] in want]
     print("runtimes:", ", ".join(v for v, _, _ in found), f"| {args.millions:g} million cases per suite and runtime", flush=True)

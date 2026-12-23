@@ -13,7 +13,7 @@ and compares status code and response bytes with the C# answer. It stops only th
 
 ```bash
 # the library built first: make build (library root) and pnpm build (library node/)
-<library>/.venv/bin/python reference-app/run.py
+<library>/python/.venv/bin/python reference-app/run.py
 ```
 
 Status: skeleton with one scenario family (invoice: quantity x price, percent discount, tax rounded per line against once,

@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from paths import COMPETITORS as COMP, LIVE, NETDECIMAL  # noqa: E402
+from paths import COMPETITORS as COMP, LIVE, NETDECIMAL, NETDECIMAL_PYTHON  # noqa: E402
 from matrix import ENV, build  # noqa: E402
 
 PY313 = COMP / "py313" / "bin" / "python"
@@ -31,7 +31,7 @@ def contenders(dotnet: int) -> dict:
     """name -> (command, extra environment)."""
     js = lambda lib: (["node", str(HERE / "js_lib.mjs"), lib], {})  # noqa: E731
     return {
-        "NetDecimal (Python)": ([str(NETDECIMAL / ".venv/bin/python"), str(NETDECIMAL / "tools/parity/eval.py"), "arithmetic"], {"PARITY_DOTNET": str(dotnet)}),
+        "NetDecimal (Python)": ([str(NETDECIMAL_PYTHON), str(NETDECIMAL / "tools/parity/eval.py"), "arithmetic"], {"PARITY_DOTNET": str(dotnet)}),
         "NetDecimal (TypeScript)": (["node", str(NETDECIMAL / "tools/parity/eval.mjs"), "arithmetic"], {"PARITY_DOTNET": str(dotnet)}),
         "pythonnet": ([str(PY313), str(HERE / "py_pythonnet.py")], {"DOTNET_ROOT": "/usr/lib/dotnet"}),
         "decimal (stdlib)": ([sys.executable, str(HERE / "py_decimal.py")], {}),

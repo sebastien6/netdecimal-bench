@@ -1,4 +1,4 @@
-"""Runs bench.py / bench.mjs for every library and draws benchmarks/results/compare_speed.png (run with the repo's .venv python)."""
+"""Runs bench.py / bench.mjs for every library and draws results/compare/speed.png (run with the repo's .venv python)."""
 import json
 import os
 import subprocess
@@ -12,12 +12,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from paths import BENCH, COMPETITORS, NETDECIMAL, RESULTS  # noqa: E402
+from paths import BENCH, COMPETITORS, NETDECIMAL, NETDECIMAL_PYTHON, RESULTS  # noqa: E402
 PY313 = str(COMPETITORS / "py313/bin/python")
 subprocess.run([sys.executable, str(HERE / "gen_money.py"), "20000", "7"], stdout=(COMPETITORS / "perf_inputs.txt").open("w"), check=True)
 data = (COMPETITORS / "perf_inputs.txt").read_text()
 jobs = {
-    "NetDecimal (Python, Rust)": ([str(NETDECIMAL / ".venv/bin/python"), str(HERE / "bench.py"), "netdecimal"], {}),
+    "NetDecimal (Python, Rust)": ([str(NETDECIMAL_PYTHON), str(HERE / "bench.py"), "netdecimal"], {}),
     "decimal (stdlib, C)": ([sys.executable, str(HERE / "bench.py"), "decimal"], {}),
     "decimalfp": ([PY313, str(HERE / "bench.py"), "decimalfp"], {}),
     "pythonnet (real .NET)": ([PY313, str(HERE / "bench.py"), "pythonnet"], {"DOTNET_ROOT": "/usr/lib/dotnet"}),
@@ -53,4 +53,4 @@ fig.suptitle("Speed on the same 20,000 money-like operand pairs (operands pre-pa
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.text(0.01, 0.01, "decimalfp division builds an exact fraction (no rounding to 28 digits), so its division time is not comparable. "
          "pythonnet pays for the Python-to-.NET call on every operation.", fontsize=8, color="#444")
-fig.savefig(RESULTS / "compare_speed.png", dpi=130)
+fig.savefig(RESULTS / "compare" / "speed.png", dpi=130)

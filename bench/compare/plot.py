@@ -1,6 +1,6 @@
 """Draws compare.json (run_compare.py): per library, how often its answer equals .NET's, for the money-like and the stress mix.
 
-    python plot.py [--input target/competitors/compare.json] [--output benchmarks/results/compare_libraries.png]
+    python plot.py [--input target/competitors/compare.json] [--output results/compare/libraries.png]
 """
 import argparse
 import json
@@ -22,7 +22,7 @@ TITLES = {"money": "Money-like inputs (prices, rates, 0-4 decimals)", "stress": 
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--input", type=Path, default=COMPETITORS / "compare.json")
-    p.add_argument("--output", type=Path, default=RESULTS / "compare_libraries.png")
+    p.add_argument("--output", type=Path, default=RESULTS / "compare" / "libraries.png")
     args = p.parse_args()
     data = json.loads(args.input.read_text())
     fig, axes = plt.subplots(1, 2, figsize=(15, 6.2), sharey=True)
