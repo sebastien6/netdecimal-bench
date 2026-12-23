@@ -37,6 +37,79 @@
    },
    "examples": {}
   },
+  "convert": {
+   "cases": 1000010,
+   "results": {
+    "Python": {
+     "identical": 997059,
+     "known difference": 2912,
+     "different": 39
+    },
+    "TypeScript": {
+     "identical": 997059,
+     "known difference": 2912,
+     "different": 39
+    }
+   },
+   "examples": {
+    "Python: known difference: conv": [
+     "conv|f64|-0",
+     "8000000000000000",
+     "0000000000000000"
+    ],
+    "Python: different: conv": [
+     "conv|f32|-16777217.0000000009",
+     "cb800001",
+     "cb800000"
+    ],
+    "TypeScript: known difference: conv": [
+     "conv|f64|-0",
+     "8000000000000000",
+     "0000000000000000"
+    ],
+    "TypeScript: different: conv": [
+     "conv|f32|-16777217.0000000009",
+     "cb800001",
+     "cb800000"
+    ]
+   }
+  },
+  "members": {
+   "cases": 1000012,
+   "results": {
+    "Python": {
+     "identical": 1000012
+    },
+    "TypeScript": {
+     "identical": 1000012
+    }
+   },
+   "examples": {}
+  },
+  "bits": {
+   "cases": 1000002,
+   "results": {
+    "Python": {
+     "identical": 1000002
+    },
+    "TypeScript": {
+     "identical": 1000002
+    }
+   },
+   "examples": {}
+  },
+  "parse": {
+   "cases": 1000000,
+   "results": {
+    "Python": {
+     "identical": 1000000
+    },
+    "TypeScript": {
+     "identical": 1000000
+    }
+   },
+   "examples": {}
+  },
   "json": {
    "cases": 1000000,
    "results": {

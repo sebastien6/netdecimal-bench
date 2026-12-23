@@ -17,25 +17,28 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from paths import LIVE, RESULTS, WORK  # noqa: E402
+from paths import LIVE, NETDECIMAL, PARITY, RESULTS, WORK, stamp  # noqa: E402
 from matrix import ENV, build, generate, label, runtimes
 
 
 
-def one(version: str, exe: Path, root: Path, dll: Path, inputs: Path, out: Path, results: Path, keep: bool) -> tuple[str, str]:
+def one(version: str, exe: Path, root: Path, dll: Path, inputs: Path, ts_answers: Path, out: Path, results: Path, keep: bool) -> tuple[str, str]:
     name = label(version)
     answers = out / f"arith.{name}.out"
     with inputs.open("rb") as i, answers.open("wb") as o:
         subprocess.run([str(exe), "--fx-version", version, str(dll)], stdin=i, stdout=o, check=True, env={**ENV, "DOTNET_ROOT": str(root)})
     png = results / "accuracy" / f"{name}.png"
-    text = subprocess.run([sys.executable, str(LIVE / "compare.py"), str(inputs), str(answers), str(png), version],
-                          check=True, capture_output=True, text=True).stdout
+    text = subprocess.run([sys.executable, str(LIVE / "compare.py"), str(inputs), str(answers), str(png), version, "--typescript", str(ts_answers),
+                           "--stamp", stamp()], check=True, capture_output=True, text=True).stdout
     if not keep:
         answers.unlink()
-    rows = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"^  (.+?)\s{2,}(\d+)\s+[\d.]+ %$", text, re.M)}
-    total = sum(rows.values())
-    differing = ", ".join(f"{k} {v}" for k, v in rows.items() if k != "identical" and v)
-    return name, f"{rows.get('identical', 0):>10,} of {total:,} identical" + (f"; {differing}" if differing else "; no difference") + f"  -> {png.name}"
+    parts = []
+    for block in text.split("== ")[1:]:  # one table per contender: Python, then TypeScript
+        who = block.split("\n", 1)[0]
+        rows = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"^  (.+?)\s{2,}(\d+)\s+[\d.]+ %$", block, re.M)}
+        differing = ", ".join(f"{k} {v}" for k, v in rows.items() if k != "identical" and v)
+        parts.append(f"{who}: {rows.get('identical', 0):,} of {sum(rows.values()):,} identical" + (f" ({differing})" if differing else ""))
+    return name, "; ".join(parts) + f"  -> {png.name}"
 
 
 def main() -> int:
@@ -55,11 +58,16 @@ def main() -> int:
     dll = build(args.out)
     inputs = args.out / "arith.in"
     generate("gen.py", args.cases, args.seed, inputs)
+    ts_answers = args.out / "arith.ts.out"  # the TypeScript package answers the same inputs once: its answers do not depend on the runtime
+    with inputs.open("rb") as i, ts_answers.open("wb") as o:
+        subprocess.run(["node", str(PARITY / "eval.mjs"), "arithmetic"], stdin=i, stdout=o, check=True)
     with ThreadPoolExecutor(max_workers=min(len(found), 8)) as pool:
-        jobs = [pool.submit(one, v, exe, root, dll, inputs, args.out, args.results, args.keep) for v, exe, root in found]
+        jobs = [pool.submit(one, v, exe, root, dll, inputs, ts_answers, args.out, args.results, args.keep) for v, exe, root in found]
         for job in jobs:
             name, line = job.result()
             print(f"{name:>7}: {line}", flush=True)
+    if not args.keep:
+        ts_answers.unlink()
     return 0
 
 

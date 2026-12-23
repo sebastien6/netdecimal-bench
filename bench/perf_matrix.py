@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import random
 import subprocess
@@ -27,7 +28,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-from paths import NETDECIMAL, RESULTS, WORK  # noqa: E402
+from paths import NETDECIMAL, RESULTS, WORK, stamp  # noqa: E402
 
 sys.path.insert(0, str(NETDECIMAL / "benchmarks"))
 from matrix import ENV, label, runtimes  # noqa: E402
@@ -37,7 +38,7 @@ import netdecimal  # noqa: E402
 from netdecimal import NetDecimal, NetDecimalPy  # noqa: E402
 
 OPS = ["add", "mul", "div", "round2"]
-COLORS = {"dotnet": "#6a3d9a", "decimal": "#999999", "pure": "#e31a1c", "rust": "#1f78b4"}
+COLORS = {"dotnet": "#6a3d9a", "decimal": "#999999", "pure": "#e31a1c", "rust": "#1f78b4", "ts": "#2a9d8f"}
 INK, MUTED = "#0b0b0b", "#52514e"
 
 
@@ -56,13 +57,15 @@ def build(out: Path) -> Path:
 def per_runtime_chart(path: Path, version: str, dotnet: dict, py: dict, where: str) -> None:
     fig, ax = plt.subplots(figsize=(9.5, 5.4))
     series = [(f".NET {version} System.Decimal", dotnet, COLORS["dotnet"]), ("Python Decimal (C)", py["decimal"], COLORS["decimal"]),
-              ("NetDecimal pure Python", py["pure"], COLORS["pure"]), ("NetDecimal compiled (Rust)", py["rust"], COLORS["rust"])]
-    w = 0.2
+              ("NetDecimal pure Python", py["pure"], COLORS["pure"]), ("NetDecimal compiled (Rust), from Python", py["rust"], COLORS["rust"])]
+    if "ts" in py:  # a chart drawn from an older dotnet.json has no TypeScript series
+        series.append(("NetDecimal compiled (Rust), from TypeScript", py["ts"], COLORS["ts"]))
+    w = 0.8 / len(series)
     for i, (name, data, color) in enumerate(series):
-        xs = [j + (i - 1.5) * w for j in range(len(OPS))]
+        xs = [j + (i - (len(series) - 1) / 2) * w for j in range(len(OPS))]
         bars = ax.bar(xs, [data[o] for o in OPS], w, label=name, color=color)
         for b, o in zip(bars, OPS, strict=True):
-            ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.06, f"{data[o]:.0f}", ha="center", fontsize=7.5, color=INK)
+            ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.06, f"{data[o]:.0f}", ha="center", fontsize=7, color=INK)
     ax.set_xticks(range(len(OPS)), OPS)
     ax.set_yscale("log")
     ax.set_ylabel("ns per operation (log scale, lower is better)", color=MUTED)
@@ -70,9 +73,9 @@ def per_runtime_chart(path: Path, version: str, dotnet: dict, py: dict, where: s
     ax.legend(fontsize=8.5, loc="upper left", ncols=2)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    fig.suptitle(f"One operation: netdecimal from Python against .NET {version}", fontsize=12.5, color=INK)
+    fig.suptitle(f"One operation: netdecimal from Python and TypeScript against .NET {version}", fontsize=12.5, color=INK)
     ax.set_title(where, fontsize=9, color=MUTED)
-    fig.text(0.01, 0.01, ".NET: direct calls from C#. Python: includes the interpreter loop and the object of each result. 1,000 operand pairs, best of 5 runs.\n"
+    fig.text(0.01, 0.01, ".NET: direct calls from C#. Python and TypeScript: include the interpreter loop and the object of each result. 1,000 operand pairs, best of 5 runs.\n"
              + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", fontsize=7.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     fig.savefig(path, dpi=140)
@@ -90,15 +93,17 @@ def versions_chart(path: Path, results: dict[str, dict], py: dict, where: str) -
     for j, o in enumerate(OPS):
         ax.hlines(py["rust"][o], j - 0.45, j + 0.45, colors=COLORS["rust"], linewidth=2.4, label="NetDecimal compiled (Rust), from Python" if j == 0 else None)
         ax.hlines(py["decimal"][o], j - 0.45, j + 0.45, colors=COLORS["decimal"], linewidth=2.4, linestyles="--", label="Python Decimal (C)" if j == 0 else None)
+        if "ts" in py:
+            ax.hlines(py["ts"][o], j - 0.45, j + 0.45, colors=COLORS["ts"], linewidth=2.4, linestyles=":", label="NetDecimal compiled (Rust), from TypeScript" if j == 0 else None)
     ax.set_xticks(range(len(OPS)), OPS)
     ax.set_yscale("log")
     ax.set_ylabel("ns per operation (log scale, lower is better)", color=MUTED)
     ax.legend(fontsize=8, ncols=2, loc="upper left")
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    fig.suptitle("System.Decimal on every .NET runtime, and netdecimal from Python", fontsize=12.5, color=INK)
+    fig.suptitle("System.Decimal on every .NET runtime, and netdecimal from Python and TypeScript", fontsize=12.5, color=INK)
     ax.set_title(where, fontsize=9, color=MUTED)
-    fig.text(0.01, 0.01, "Bars: .NET direct calls from C#, best of 5 runs after a 1.5 s warm-up. Lines: Python, same operands, best of 5 runs.\n"
+    fig.text(0.01, 0.01, "Bars: .NET direct calls from C#, best of 5 runs after a 1.5 s warm-up. Lines: Python and TypeScript, same operands, best of 5 runs.\n"
              + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", fontsize=7.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     fig.savefig(path, dpi=140)
@@ -138,7 +143,10 @@ def main() -> int:
         "rust": ([NetDecimal(x) for x in a], [NetDecimal(x) for x in b], lambda d: d.round(2)),
     }
     py = {name: best([measure(*case) for _ in range(args.repeat)]) for name, case in cases.items()}
-    where = f"{machine()}, netdecimal {netdecimal.__version__} ({netdecimal.BACKEND} backend)"
+    py["ts"] = best([json.loads(subprocess.run(["node", str(HERE / "perf_ts.mjs"), str(operands)], check=True, capture_output=True, text=True,
+                                                env={**os.environ, "NETDECIMAL_REPO": str(NETDECIMAL)}).stdout) for _ in range(args.repeat)])
+    node = subprocess.run(["node", "-v"], capture_output=True, text=True).stdout.strip()
+    where = f"{machine()}, netdecimal {netdecimal.__version__} ({netdecimal.BACKEND} backend), Node {node}, {stamp().split(' · ')[1]}"
     print(where)
     print("python:", {k: {o: round(v[o]) for o in OPS} for k, v in py.items()})
     dll = build(args.out)
