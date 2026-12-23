@@ -1,12 +1,12 @@
 """One performance chart per installed .NET runtime, plus one that puts them side by side. Local lab tool: run it on a quiet machine.
 
-    python bench/perf_matrix.py [--passes 200] [--repeat 5] [--results benchmarks/results] [--out target/perf] [--only 3.1,8,11]
+    python bench/perf_matrix.py [--passes 200] [--repeat 5] [--results results] [--out target/perf] [--only 3.1,8,11]
 
 The same 1,000 pairs of business-like operands (seed 7, as ``benchmarks/plot.py``) go to System.Decimal on each runtime (``PerfOracle``,
 compiled once against .NET Core 3.1) and to Python ``Decimal``, pure-Python NetDecimal and compiled NetDecimal here. Prints the numbers,
 Each figure is the best of ``--repeat`` independent runs (every run is the median of 5 trials after a warm-up): a single run varies a lot
 with the JIT and the scheduler (the same runtime gave 5.7 to 18 ns for ``add`` on five runs), the best run is the steady state it can reach.
-Writes ``perf_dotnet.json``, ``perf_net<version>.png`` per runtime and ``perf_dotnet_versions.png``.
+Writes ``perf/dotnet.json``, ``perf/net<version>.png`` per runtime and ``perf/dotnet_versions.png``.
 The .NET numbers are direct calls from C#; the Python ones include the interpreter loop and the object each result needs.
 """
 
@@ -73,7 +73,7 @@ def per_runtime_chart(path: Path, version: str, dotnet: dict, py: dict, where: s
     fig.suptitle(f"One operation: netdecimal from Python against .NET {version}", fontsize=12.5, color=INK)
     ax.set_title(where, fontsize=9, color=MUTED)
     fig.text(0.01, 0.01, ".NET: direct calls from C#. Python: includes the interpreter loop and the object of each result. 1,000 operand pairs, best of 5 runs.\n"
-             + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf_dotnet.json.", fontsize=7.5, color=MUTED)
+             + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", fontsize=7.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     fig.savefig(path, dpi=140)
     plt.close(fig)
@@ -99,7 +99,7 @@ def versions_chart(path: Path, results: dict[str, dict], py: dict, where: str) -
     fig.suptitle("System.Decimal on every .NET runtime, and netdecimal from Python", fontsize=12.5, color=INK)
     ax.set_title(where, fontsize=9, color=MUTED)
     fig.text(0.01, 0.01, "Bars: .NET direct calls from C#, best of 5 runs after a 1.5 s warm-up. Lines: Python, same operands, best of 5 runs.\n"
-             + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf_dotnet.json.", fontsize=7.5, color=MUTED)
+             + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", fontsize=7.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     fig.savefig(path, dpi=140)
     plt.close(fig)
@@ -112,15 +112,15 @@ def main() -> int:
     ap.add_argument("--results", type=Path, default=RESULTS)
     ap.add_argument("--out", type=Path, default=WORK / "perf")
     ap.add_argument("--only", default="")
-    ap.add_argument("--redraw", action="store_true", help="draw the charts again from perf_dotnet.json, measuring nothing")
+    ap.add_argument("--redraw", action="store_true", help="draw the charts again from perf/dotnet.json, measuring nothing")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    args.results.mkdir(parents=True, exist_ok=True)
+    (args.results / "perf").mkdir(parents=True, exist_ok=True)
     if args.redraw:
-        saved = json.loads((args.results / "perf_dotnet.json").read_text())
+        saved = json.loads((args.results / "perf" / "dotnet.json").read_text())
         for name, res in saved["dotnet_ns"].items():
-            per_runtime_chart(args.results / f"perf_net{name}.png", res["version"], res, saved["python_ns"], saved["machine"])
-        versions_chart(args.results / "perf_dotnet_versions.png", saved["dotnet_ns"], saved["python_ns"], saved["machine"])
+            per_runtime_chart(args.results / "perf" / f"net{name}.png", res["version"], res, saved["python_ns"], saved["machine"])
+        versions_chart(args.results / "perf" / "dotnet_versions.png", saved["dotnet_ns"], saved["python_ns"], saved["machine"])
         return 0
     want = {w.strip() for w in args.only.split(",") if w.strip()}
     found = [r for r in runtimes() if not want or r[0].rsplit(".", 1)[0] in want or r[0].split(".")[0] in want]
@@ -148,9 +148,9 @@ def main() -> int:
                                           capture_output=True, text=True, env={**ENV, "DOTNET_ROOT": str(root)}).stdout) for _ in range(args.repeat)]
         results[label(version)[3:]] = {**best(runs), "version": version, "runs": runs}
         print(f"{label(version):>7}: " + "  ".join(f"{o} {results[label(version)[3:]][o]:6.1f} ns" for o in OPS), flush=True)
-        per_runtime_chart(args.results / f"perf_{label(version)}.png", version, results[label(version)[3:]], py, where)
-    versions_chart(args.results / "perf_dotnet_versions.png", results, py, where)
-    (args.results / "perf_dotnet.json").write_text(json.dumps({"machine": where, "operands": 1000, "python_ns": py, "dotnet_ns": results}, indent=1) + "\n")
+        per_runtime_chart(args.results / "perf" / f"{label(version)}.png", version, results[label(version)[3:]], py, where)
+    versions_chart(args.results / "perf" / "dotnet_versions.png", results, py, where)
+    (args.results / "perf" / "dotnet.json").write_text(json.dumps({"machine": where, "operands": 1000, "python_ns": py, "dotnet_ns": results}, indent=1) + "\n")
     return 0
 
 

@@ -6,10 +6,10 @@ Everything is measured against **real .NET** (the `System.Decimal` of the instal
 
 | What | Script | Result |
 |---|---|---|
-| Other decimal libraries vs .NET 8 (accuracy, speed) | `bench/compare/` | `results/compare_libraries.png`, `compare_speed.png` |
-| NetDecimal vs .NET 3.1 to 11, 10M cases each | `bench/charts.py`, `bench/matrix.py` | `results/live_oracle_net<v>.png` |
-| NetDecimal Python and TypeScript vs each runtime (arithmetic, casts, JSON) | `bench/per_runtime.py` | `results/parity_net<v>.png` |
-| `System.Decimal` speed on each runtime | `bench/perf_matrix.py` | `results/perf_net<v>.png`, `perf_dotnet_versions.png` |
+| Other decimal libraries vs .NET 8 (accuracy, speed) | `bench/compare/` | `results/compare/libraries.png`, `speed.png` |
+| NetDecimal vs .NET 3.1 to 11, 10M cases each | `bench/charts.py`, `bench/matrix.py` | `results/accuracy/net<v>.png` |
+| NetDecimal Python and TypeScript vs each runtime (arithmetic, casts, JSON) | `bench/per_runtime.py` | `results/parity/net<v>.png` (+ `.json`) |
+| `System.Decimal` speed on each runtime | `bench/perf_matrix.py` | `results/perf/net<v>.png`, `dotnet_versions.png`, `dotnet.json` |
 
 ## Setup
 
@@ -18,7 +18,7 @@ Clone this repository **next to** netdecimal (or set `NETDECIMAL_REPO`), build n
     git clone https://github.com/sebastien6/netdecimal
     git clone https://github.com/sebastien6/netdecimal-bench
     cd netdecimal-bench
-    PY=../netdecimal/.venv/bin/python
+    PY=../netdecimal/python/.venv/bin/python
     $PY bench/charts.py            # one chart per installed .NET runtime
     $PY bench/per_runtime.py
     $PY bench/perf_matrix.py

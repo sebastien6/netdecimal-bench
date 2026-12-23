@@ -1,6 +1,6 @@
 """Run the scenarios against the C# truth and the Python and TypeScript services, and compare the answers byte for byte.
 
-    <library>/.venv/bin/python reference-app/run.py [--only csharp python node]
+    <library>/python/.venv/bin/python reference-app/run.py [--only csharp python node]
 
 The library is found through NETDECIMAL_REPO (default: the sibling directory ../netdecimal), built beforehand (`make build`, and
 `pnpm build` in node/). Only the services this script starts are stopped.

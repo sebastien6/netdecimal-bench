@@ -1,10 +1,10 @@
 """One parity chart per installed .NET runtime: the compiled NetDecimal against the live System.Decimal of that runtime.
 
-    python tools/live_oracle/charts.py [--cases 10000000] [--seed 7] [--out target/charts] [--results benchmarks/results]
+    python tools/live_oracle/charts.py [--cases 10000000] [--seed 7] [--out target/charts] [--results results]
                                        [--only 3.1,8,11] [--keep]
 
 Compiles the oracle once (see ``matrix.py``), generates the inputs once, runs every runtime in parallel, compares each answer file
-with ``compare.py`` and writes ``<results>/live_oracle_net<version>.png``. The answer files are deleted unless ``--keep`` is given.
+with ``compare.py`` and writes ``<results>/accuracy/net<version>.png``. The answer files are deleted unless ``--keep`` is given.
 Prints one line per runtime: how many cases are identical and how many differ, by kind.
 """
 
@@ -27,7 +27,7 @@ def one(version: str, exe: Path, root: Path, dll: Path, inputs: Path, out: Path,
     answers = out / f"arith.{name}.out"
     with inputs.open("rb") as i, answers.open("wb") as o:
         subprocess.run([str(exe), "--fx-version", version, str(dll)], stdin=i, stdout=o, check=True, env={**ENV, "DOTNET_ROOT": str(root)})
-    png = results / f"live_oracle_{name}.png"
+    png = results / "accuracy" / f"{name}.png"
     text = subprocess.run([sys.executable, str(LIVE / "compare.py"), str(inputs), str(answers), str(png), version],
                           check=True, capture_output=True, text=True).stdout
     if not keep:
@@ -48,7 +48,7 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    args.results.mkdir(parents=True, exist_ok=True)
+    (args.results / "accuracy").mkdir(parents=True, exist_ok=True)
     want = {w.strip() for w in args.only.split(",") if w.strip()}
     found = [r for r in runtimes() if not want or r[0].rsplit(".", 1)[0] in want or r[0].split(".")[0] in want]
     print("runtimes:", ", ".join(v for v, _, _ in found), f"| {args.cases:,} cases each", flush=True)
