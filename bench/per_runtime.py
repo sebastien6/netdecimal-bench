@@ -16,7 +16,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from paths import NETDECIMAL, PARITY, RESULTS, WORK  # noqa: E402
+from paths import NETDECIMAL, PARITY, RESULTS, WORK, stamp  # noqa: E402
 from matrix import ENV, build, label, runtimes  # noqa: E402
 
 
@@ -47,7 +47,7 @@ def one(version: str, exe: Path, root: Path, arith: Path, wire: Path, millions: 
         subprocess.run([sys.executable, str(PARITY / "run.py"), "--arithmetic-oracle", str(arith), "--json-oracle", str(wire), "--millions", str(millions),
                         "--dotnet-exe", str(exe), "--dotnet-root", str(root), "--fx-version", version, "--dotnet-major", str(major), "--out", str(data)],
                        check=True, stdout=f, stderr=subprocess.STDOUT)
-        subprocess.run([sys.executable, str(PARITY / "plot.py"), "--input", str(data), "--output", str(png), "--label", version],
+        subprocess.run([sys.executable, str(PARITY / "plot.py"), "--input", str(data), "--output", str(png), "--label", version, "--stamp", stamp()],
                        check=True, stdout=f, stderr=subprocess.STDOUT)
     import json
 

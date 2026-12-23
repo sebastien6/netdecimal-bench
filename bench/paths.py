@@ -10,3 +10,15 @@ PARITY = NETDECIMAL / "tools" / "parity"
 WORK = BENCH / "work"
 RESULTS = BENCH / "results"
 COMPETITORS = WORK / "competitors"
+
+
+def stamp() -> str:
+    """Which netdecimal the charts come from, and when: printed on the charts, so a new run always changes them."""
+    import datetime
+    import subprocess
+
+    def git(*a: str) -> str:
+        return subprocess.run(["git", "-C", str(NETDECIMAL), *a], capture_output=True, text=True).stdout.strip()
+
+    dirty = " + uncommitted changes" if git("status", "--porcelain") else ""
+    return f"netdecimal {git('describe', '--tags', '--always')}{dirty} · {datetime.date.today().isoformat()}"
