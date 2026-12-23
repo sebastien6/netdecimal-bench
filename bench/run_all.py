@@ -1,6 +1,6 @@
 """Regenerate every result of this repository in one go, and record what produced them. Local lab tool: run it on a quiet machine.
 
-    $NETDECIMAL_REPO/.venv/bin/python bench/run_all.py [--millions 5] [--cases 10000000] [--only 3.1,8,11] [--skip parity,accuracy,perf]
+    $NETDECIMAL_REPO/python/.venv/bin/python bench/run_all.py [--millions 5] [--cases 10000000] [--only 3.1,8,11] [--skip parity,accuracy,perf]
                                                         [--allow-dirty]
 
 Stages, in this order (each one is also a script of its own):
@@ -48,7 +48,7 @@ def source() -> dict:
     import netdecimal
 
     if netdecimal.BACKEND != "rust":
-        raise SystemExit("the compiled extension is missing: run `make build` in netdecimal and start this script with its .venv python")
+        raise SystemExit("the compiled extension is missing: run `make build` in netdecimal and start this script with its python/.venv python")
     if not (NETDECIMAL / "node" / "dist").is_dir():
         raise SystemExit("node/ is not built: run `make node` in netdecimal")
     return {
@@ -93,10 +93,10 @@ def failures(results: Path, since: float) -> tuple[list[str], list[str]]:
     with ``dotnet=3.1`` in ``wire.dumps`` (decision O14, not implemented yet): listed as expected, not as a failure.
     """
     bad, expected = [], []
-    for path in sorted(results.glob("parity_net*.json")):
+    for path in sorted((results / "parity").glob("net*.json")):
         if path.stat().st_mtime < since:
             continue  # a file of an older run, for a runtime that was not part of this one
-        runtime = path.stem[7:]
+        runtime = path.stem
         for suite, s in json.loads(path.read_text())["suites"].items():
             for who, counts in s["results"].items():
                 for kind, n in counts.items():
