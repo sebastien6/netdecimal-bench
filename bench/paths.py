@@ -5,7 +5,8 @@ from pathlib import Path
 BENCH = Path(__file__).resolve().parent.parent
 NETDECIMAL = Path(os.environ.get("NETDECIMAL_REPO", BENCH.parent / "netdecimal")).resolve()
 NETDECIMAL_PYTHON = NETDECIMAL / "python" / ".venv" / "bin" / "python"  # netdecimal keeps its venv in python/.venv
-LIVE = NETDECIMAL / "tools" / "live_oracle"
+TOOLS = NETDECIMAL / "tools"  # charts.py (the shared plotly theme and the HTML + PNG writer) lives here
+LIVE = TOOLS / "live_oracle"
 PARITY = NETDECIMAL / "tools" / "parity"
 WORK = BENCH / "work"
 RESULTS = BENCH / "results"
