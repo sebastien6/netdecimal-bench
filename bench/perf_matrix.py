@@ -124,8 +124,8 @@ def main() -> int:
         "rust": ([NetDecimal(x) for x in a], [NetDecimal(x) for x in b], True),
     }
     py = {name: best([workload.measure(xs, ys, method_round=m) for _ in range(args.repeat)]) for name, (xs, ys, m) in cases.items()}
-    py["ts"] = best([json.loads(subprocess.run(["node", "--expose-gc", str(NETDECIMAL / "node" / "bench" / "perf.mjs")], check=True, capture_output=True, text=True).stdout)
-                    for _ in range(args.repeat)])
+    py["ts"] = best([json.loads(subprocess.run(["node", "--expose-gc", str(NETDECIMAL / "node" / "bench" / "perf.mjs"), str(shared)], check=True, capture_output=True, text=True,
+                                                env={**os.environ, "NETDECIMAL_REPO": str(NETDECIMAL)}).stdout) for _ in range(args.repeat)])
     node = subprocess.run(["node", "-v"], capture_output=True, text=True).stdout.strip()
     where = f"{machine()}, netdecimal {netdecimal.__version__} ({netdecimal.BACKEND} backend), Node {node}, {stamp().split(' · ')[1]}"
     print(where)
