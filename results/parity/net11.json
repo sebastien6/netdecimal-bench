@@ -37,18 +37,28 @@
    },
    "examples": {}
   },
+  "single": {
+   "cases": 5000000,
+   "results": {
+    "Python": {
+     "identical": 5000000
+    },
+    "TypeScript": {
+     "identical": 5000000
+    }
+   },
+   "examples": {}
+  },
   "convert": {
    "cases": 1000010,
    "results": {
     "Python": {
-     "identical": 997059,
-     "known difference": 2912,
-     "different": 39
+     "identical": 997098,
+     "known difference": 2912
     },
     "TypeScript": {
-     "identical": 997059,
-     "known difference": 2912,
-     "different": 39
+     "identical": 997098,
+     "known difference": 2912
     }
    },
    "examples": {
@@ -57,20 +67,10 @@
      "8000000000000000",
      "0000000000000000"
     ],
-    "Python: different: conv": [
-     "conv|f32|-16777217.0000000009",
-     "cb800001",
-     "cb800000"
-    ],
     "TypeScript: known difference: conv": [
      "conv|f64|-0",
      "8000000000000000",
      "0000000000000000"
-    ],
-    "TypeScript: different: conv": [
-     "conv|f32|-16777217.0000000009",
-     "cb800001",
-     "cb800000"
     ]
    }
   },

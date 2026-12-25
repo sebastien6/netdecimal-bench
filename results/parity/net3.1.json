@@ -37,6 +37,18 @@
    },
    "examples": {}
   },
+  "single": {
+   "cases": 5000000,
+   "results": {
+    "Python": {
+     "identical": 5000000
+    },
+    "TypeScript": {
+     "identical": 5000000
+    }
+   },
+   "examples": {}
+  },
   "convert": {
    "cases": 1000010,
    "results": {

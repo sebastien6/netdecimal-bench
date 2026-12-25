@@ -4,12 +4,13 @@ using System.Globalization;
 using System.IO;
 
 // Lab only. PerfOracle operands.txt [passes]
-// operands.txt: one "a|b" per line. Prints one line of JSON: ns per operation of System.Decimal for add, mul, div and round2
-// (Math.Round(a * b, 2)), the median of 5 trials of `passes` passes over all operands, after a 1.5 s warm-up (default JIT settings).
-// Results go into an array so the JIT cannot drop the work; the same shape as benchmarks/plot.py on the Python side.
+// operands.txt: one "a|b" per line (netdecimal/benchmarks/operands.txt, the file the Python and TypeScript runs read). Prints one line of JSON:
+// ns per operation of System.Decimal for add, mul, div and round2 (Math.Round(a * b, 2)), the median of 5 trials of `passes` (60) passes over all
+// operands, after a 1.5 s warm-up (default JIT settings), net of the loop itself (`loop`: res[i] = xs[i], also printed).
+// Results go into an array so the JIT cannot drop the work; the same protocol as netdecimal/benchmarks/workload.py and node/bench/perf.mjs.
 var inv = CultureInfo.InvariantCulture;
 var lines = File.ReadAllLines(args[0]);
-int passes = args.Length > 1 ? int.Parse(args[1], inv) : 200;
+int passes = args.Length > 1 ? int.Parse(args[1], inv) : 60;
 int n = lines.Length;
 var xs = new decimal[n];
 var ys = new decimal[n];
@@ -39,9 +40,11 @@ double Time(Action pass)
     return trials[trials.Length / 2];
 }
 
+double loop = Time(() => { for (int i = 0; i < n; i++) res[i] = xs[i]; });
 double add = Time(() => { for (int i = 0; i < n; i++) res[i] = xs[i] + ys[i]; });
 double mul = Time(() => { for (int i = 0; i < n; i++) res[i] = xs[i] * ys[i]; });
 double div = Time(() => { for (int i = 0; i < n; i++) res[i] = xs[i] / ys[i]; });
 double round2 = Time(() => { for (int i = 0; i < n; i++) res[i] = Math.Round(xs[i] * ys[i], 2); });
 GC.KeepAlive(res);
-Console.WriteLine(FormattableString.Invariant($"{{\"runtime\":\"{Environment.Version}\",\"add\":{add:F3},\"mul\":{mul:F3},\"div\":{div:F3},\"round2\":{round2:F3}}}"));
+double Net(double t) => Math.Max(t - loop, 0);
+Console.WriteLine(FormattableString.Invariant($"{{\"runtime\":\"{Environment.Version}\",\"add\":{Net(add):F3},\"mul\":{Net(mul):F3},\"div\":{Net(div):F3},\"round2\":{Net(round2):F3},\"loop\":{loop:F3}}}"));
