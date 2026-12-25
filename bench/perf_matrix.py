@@ -6,7 +6,7 @@ The same 1,000 pairs of business-like operands (seed 7, as ``benchmarks/plot.py`
 compiled once against .NET Core 3.1) and to Python ``Decimal``, pure-Python NetDecimal and compiled NetDecimal here. Prints the numbers,
 Each figure is the best of ``--repeat`` independent runs (every run is the median of 5 trials after a warm-up): a single run varies a lot
 with the JIT and the scheduler (the same runtime gave 5.7 to 18 ns for ``add`` on five runs), the best run is the steady state it can reach.
-Writes ``perf/dotnet.json``, ``perf/net<version>.png`` per runtime and ``perf/dotnet_versions.png``.
+Writes ``perf/dotnet.json``, ``perf/net<version>.png`` (and .html) per runtime and ``perf/dotnet_versions.png`` (and .html).
 The .NET numbers are direct calls from C#; the Python ones include the interpreter loop and the object each result needs.
 """
 
@@ -22,13 +22,13 @@ import sys
 from decimal import Decimal, getcontext
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 
 HERE = Path(__file__).resolve().parent
-from paths import NETDECIMAL, RESULTS, WORK, stamp  # noqa: E402
+from paths import NETDECIMAL, RESULTS, TOOLS, WORK, stamp  # noqa: E402
+
+sys.path.insert(0, str(TOOLS))
+import charts  # noqa: E402
 
 sys.path.insert(0, str(NETDECIMAL / "benchmarks"))
 from matrix import ENV, label, runtimes  # noqa: E402
@@ -39,7 +39,9 @@ from netdecimal import NetDecimal, NetDecimalPy  # noqa: E402
 
 OPS = ["add", "mul", "div", "round2"]
 COLORS = {"dotnet": "#6a3d9a", "decimal": "#999999", "pure": "#e31a1c", "rust": "#1f78b4", "ts": "#2a9d8f"}
-INK, MUTED = "#0b0b0b", "#52514e"
+PURPLES = ["#dadaeb", "#cbc9e2", "#bcbddc", "#9e9ac8", "#807dba", "#6a51a3", "#54278f", "#3f007d"]  # light to dark: older to newer runtime
+NOTE = (".NET: direct calls from C#. Python and TypeScript: include the interpreter loop and the object of each result. 1,000 operand pairs, best of 5 runs.\n"
+        "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.")
 
 
 def machine() -> str:
@@ -55,59 +57,39 @@ def build(out: Path) -> Path:
 
 
 def per_runtime_chart(path: Path, version: str, dotnet: dict, py: dict, where: str) -> None:
-    fig, ax = plt.subplots(figsize=(9.5, 5.4))
     series = [(f".NET {version} System.Decimal", dotnet, COLORS["dotnet"]), ("Python Decimal (C)", py["decimal"], COLORS["decimal"]),
               ("NetDecimal pure Python", py["pure"], COLORS["pure"]), ("NetDecimal compiled (Rust), from Python", py["rust"], COLORS["rust"])]
     if "ts" in py:  # a chart drawn from an older dotnet.json has no TypeScript series
         series.append(("NetDecimal compiled (Rust), from TypeScript", py["ts"], COLORS["ts"]))
-    w = 0.8 / len(series)
-    for i, (name, data, color) in enumerate(series):
-        xs = [j + (i - (len(series) - 1) / 2) * w for j in range(len(OPS))]
-        bars = ax.bar(xs, [data[o] for o in OPS], w, label=name, color=color)
-        for b, o in zip(bars, OPS, strict=True):
-            ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.06, f"{data[o]:.0f}", ha="center", fontsize=7, color=INK)
-    ax.set_xticks(range(len(OPS)), OPS)
-    ax.set_yscale("log")
-    ax.set_ylabel("ns per operation (log scale, lower is better)", color=MUTED)
-    ax.set_ylim(top=ax.get_ylim()[1] * 6)  # room above the tallest bar for its label and the legend
-    ax.legend(fontsize=8.5, loc="upper left", ncols=2)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    fig.suptitle(f"One operation: netdecimal from Python and TypeScript against .NET {version}", fontsize=12.5, color=INK)
-    ax.set_title(where, fontsize=9, color=MUTED)
-    fig.text(0.01, 0.01, ".NET: direct calls from C#. Python and TypeScript: include the interpreter loop and the object of each result. 1,000 operand pairs, best of 5 runs.\n"
-             + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", fontsize=7.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
-    fig.savefig(path, dpi=140)
-    plt.close(fig)
+    fig = go.Figure()
+    for name, data, color in series:
+        fig.add_trace(go.Bar(name=name, x=OPS, y=[data[o] for o in OPS], marker_color=color, text=[f"{data[o]:.0f}" for o in OPS], textposition="outside",
+                             textfont={"size": 10}, cliponaxis=False, hovertemplate="%{y:.1f} ns<extra>" + name + "</extra>"))
+    charts.base_layout(fig, title=f"One operation: netdecimal from Python and TypeScript against .NET {version}<br><sup>{where}</sup>", width=1150, height=640)
+    fig.update_layout(barmode="group", legend={"orientation": "h", "yanchor": "top", "y": -0.1, "xanchor": "center", "x": 0.5, "entrywidth": 330, "entrywidthmode": "pixels"}, margin={"t": 110, "b": 230})
+    fig.update_yaxes(type="log", dtick=1, title_text="ns per operation (log scale, lower is better)")
+    charts.footnote(fig, NOTE, y=-0.33, size=10)
+    charts.save(fig, path)
 
 
 def versions_chart(path: Path, results: dict[str, dict], py: dict, where: str) -> None:
-    fig, ax = plt.subplots(figsize=(12, 5.6))
     names = list(results)
-    cmap = plt.get_cmap("Purples")
-    w = 0.8 / len(names)
+    fig = go.Figure()
     for k, name in enumerate(names):
-        xs = [j + (k - (len(names) - 1) / 2) * w for j in range(len(OPS))]
-        ax.bar(xs, [results[name][o] for o in OPS], w * 0.92, label=f".NET {name}", color=cmap(0.35 + 0.6 * k / max(1, len(names) - 1)))
-    for j, o in enumerate(OPS):
-        ax.hlines(py["rust"][o], j - 0.45, j + 0.45, colors=COLORS["rust"], linewidth=2.4, label="NetDecimal compiled (Rust), from Python" if j == 0 else None)
-        ax.hlines(py["decimal"][o], j - 0.45, j + 0.45, colors=COLORS["decimal"], linewidth=2.4, linestyles="--", label="Python Decimal (C)" if j == 0 else None)
-        if "ts" in py:
-            ax.hlines(py["ts"][o], j - 0.45, j + 0.45, colors=COLORS["ts"], linewidth=2.4, linestyles=":", label="NetDecimal compiled (Rust), from TypeScript" if j == 0 else None)
-    ax.set_xticks(range(len(OPS)), OPS)
-    ax.set_yscale("log")
-    ax.set_ylabel("ns per operation (log scale, lower is better)", color=MUTED)
-    ax.legend(fontsize=8, ncols=2, loc="upper left")
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    fig.suptitle("System.Decimal on every .NET runtime, and netdecimal from Python and TypeScript", fontsize=12.5, color=INK)
-    ax.set_title(where, fontsize=9, color=MUTED)
-    fig.text(0.01, 0.01, "Bars: .NET direct calls from C#, best of 5 runs after a 1.5 s warm-up. Lines: Python and TypeScript, same operands, best of 5 runs.\n"
-             + "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", fontsize=7.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
-    fig.savefig(path, dpi=140)
-    plt.close(fig)
+        color = PURPLES[round(k * (len(PURPLES) - 1) / max(1, len(names) - 1))]
+        fig.add_trace(go.Bar(name=f".NET {name}", x=OPS, y=[results[name][o] for o in OPS], marker_color=color, hovertemplate="%{y:.1f} ns<extra>.NET " + name + "</extra>"))
+    lines = [("NetDecimal compiled (Rust), from Python", "rust", COLORS["rust"]), ("Python Decimal (C)", "decimal", COLORS["decimal"])]
+    if "ts" in py:
+        lines.append(("NetDecimal compiled (Rust), from TypeScript", "ts", COLORS["ts"]))
+    for name, key, color in lines:  # a short horizontal tick per operation, drawn over the bars
+        fig.add_trace(go.Scatter(name=name, x=OPS, y=[py[key][o] for o in OPS], mode="markers", marker={"symbol": "line-ew", "size": 70, "color": color, "line": {"color": color, "width": 3}},
+                                 hovertemplate="%{y:.1f} ns<extra>" + name + "</extra>"))
+    charts.base_layout(fig, title=f"System.Decimal on every .NET runtime, and netdecimal from Python and TypeScript<br><sup>{where}</sup>", width=1250, height=640)
+    fig.update_layout(barmode="group", legend={"orientation": "h", "yanchor": "top", "y": -0.1, "xanchor": "center", "x": 0.5, "entrywidth": 340, "entrywidthmode": "pixels"}, margin={"t": 110, "b": 290})
+    fig.update_yaxes(type="log", dtick=1, title_text="ns per operation (log scale, lower is better)")
+    charts.footnote(fig, "Bars: .NET direct calls from C#, best of 5 runs after a 1.5 s warm-up. Lines: Python and TypeScript, same operands, best of 5 runs.\n"
+                    "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.", y=-0.44, size=10)
+    charts.save(fig, path)
 
 
 def main() -> int:
