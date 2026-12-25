@@ -6,7 +6,3 @@ bin/
 reference-app/node/node_modules/
 reference-app/csharp/bin/
 reference-app/csharp/obj/
-
-# interactive chart pages (about 5 MB each, they embed plotly): generated next to every PNG, not committed
-results/**/*.html
-results/*.html

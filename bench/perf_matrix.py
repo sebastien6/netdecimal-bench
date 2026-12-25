@@ -2,12 +2,14 @@
 
     python bench/perf_matrix.py [--passes 200] [--repeat 5] [--results results] [--out target/perf] [--only 3.1,8,11]
 
-The same 1,000 pairs of business-like operands (seed 7, as ``benchmarks/plot.py``) go to System.Decimal on each runtime (``PerfOracle``,
-compiled once against .NET Core 3.1) and to Python ``Decimal``, pure-Python NetDecimal and compiled NetDecimal here. Prints the numbers,
+The same 1,000 pairs of business-like operands (``netdecimal/benchmarks/operands.txt``, one file for every language) go to System.Decimal on each runtime (``PerfOracle``,
+compiled once against .NET Core 3.1) and to Python ``Decimal``, pure-Python NetDecimal and compiled NetDecimal here. Prints the numbers.
+The protocol is the same on every side (``netdecimal/benchmarks/METHOD.md``): a 1.5 s warm-up, 5 trials, the median, the cost of the loop itself subtracted.
 Each figure is the best of ``--repeat`` independent runs (every run is the median of 5 trials after a warm-up): a single run varies a lot
 with the JIT and the scheduler (the same runtime gave 5.7 to 18 ns for ``add`` on five runs), the best run is the steady state it can reach.
 Writes ``perf/dotnet.json``, ``perf/net<version>.png`` (and .html) per runtime and ``perf/dotnet_versions.png`` (and .html).
-The .NET numbers are direct calls from C#; the Python ones include the interpreter loop and the object each result needs.
+The loop that feeds the operation is measured and subtracted on every side, so the figures are the operation itself; each result still
+needs its object in Python and TypeScript (a value in C#), which is part of what those languages cost.
 """
 
 from __future__ import annotations
@@ -16,7 +18,6 @@ import argparse
 import json
 import os
 import platform
-import random
 import subprocess
 import sys
 from decimal import Decimal, getcontext
@@ -32,7 +33,8 @@ import charts  # noqa: E402
 
 sys.path.insert(0, str(NETDECIMAL / "benchmarks"))
 from matrix import ENV, label, runtimes  # noqa: E402
-from plot import measure, operand  # noqa: E402
+import operands  # noqa: E402
+import workload  # noqa: E402
 
 import netdecimal  # noqa: E402
 from netdecimal import NetDecimal, NetDecimalPy  # noqa: E402
@@ -40,7 +42,7 @@ from netdecimal import NetDecimal, NetDecimalPy  # noqa: E402
 OPS = ["add", "mul", "div", "round2"]
 COLORS = {"dotnet": "#6a3d9a", "decimal": "#999999", "pure": "#e31a1c", "rust": "#1f78b4", "ts": "#2a9d8f"}
 PURPLES = ["#dadaeb", "#cbc9e2", "#bcbddc", "#9e9ac8", "#807dba", "#6a51a3", "#54278f", "#3f007d"]  # light to dark: older to newer runtime
-NOTE = (".NET: direct calls from C#. Python and TypeScript: include the interpreter loop and the object of each result. 1,000 operand pairs, best of 5 runs.\n"
+NOTE = (".NET: direct calls from C#. Same operands, loop and protocol everywhere (loop cost subtracted); Python and TypeScript still allocate the object of each result. Best of 5 runs.\n"
         "Default JIT settings (dynamic PGO is on from .NET 8): one operation can vary 2 to 3 times between runs, see \"runs\" in perf/dotnet.json.")
 
 
@@ -111,21 +113,19 @@ def main() -> int:
         return 0
     want = {w.strip() for w in args.only.split(",") if w.strip()}
     found = [r for r in runtimes() if not want or r[0].rsplit(".", 1)[0] in want or r[0].split(".")[0] in want]
-    random.seed(7)
-    a, b = [operand() for _ in range(1000)], [operand() for _ in range(1000)]
-    operands = args.out / "operands.txt"
-    operands.write_text("\n".join(f"{x}|{y}" for x, y in zip(a, b, strict=True)) + "\n")
+    a, b = operands.load()
+    shared = operands.FILE
     getcontext().prec = 28
     def best(runs: list[dict]) -> dict:
         return {o: min(r[o] for r in runs) for o in OPS}
 
     cases = {
-        "decimal": ([Decimal(x) for x in a], [Decimal(x) for x in b], lambda d: round(d, 2)),
-        "pure": ([NetDecimalPy(x) for x in a], [NetDecimalPy(x) for x in b], lambda d: d.round(2)),
-        "rust": ([NetDecimal(x) for x in a], [NetDecimal(x) for x in b], lambda d: d.round(2)),
+        "decimal": ([Decimal(x) for x in a], [Decimal(x) for x in b], False),
+        "pure": ([NetDecimalPy(x) for x in a], [NetDecimalPy(x) for x in b], True),
+        "rust": ([NetDecimal(x) for x in a], [NetDecimal(x) for x in b], True),
     }
-    py = {name: best([measure(*case) for _ in range(args.repeat)]) for name, case in cases.items()}
-    py["ts"] = best([json.loads(subprocess.run(["node", str(HERE / "perf_ts.mjs"), str(operands)], check=True, capture_output=True, text=True,
+    py = {name: best([workload.measure(xs, ys, method_round=m) for _ in range(args.repeat)]) for name, (xs, ys, m) in cases.items()}
+    py["ts"] = best([json.loads(subprocess.run(["node", "--expose-gc", str(NETDECIMAL / "node" / "bench" / "perf.mjs"), str(shared)], check=True, capture_output=True, text=True,
                                                 env={**os.environ, "NETDECIMAL_REPO": str(NETDECIMAL)}).stdout) for _ in range(args.repeat)])
     node = subprocess.run(["node", "-v"], capture_output=True, text=True).stdout.strip()
     where = f"{machine()}, netdecimal {netdecimal.__version__} ({netdecimal.BACKEND} backend), Node {node}, {stamp().split(' · ')[1]}"
@@ -134,7 +134,7 @@ def main() -> int:
     dll = build(args.out)
     results: dict[str, dict] = {}
     for version, exe, root in found:
-        runs = [json.loads(subprocess.run([str(exe), "--fx-version", version, str(dll), str(operands), str(args.passes)], check=True,
+        runs = [json.loads(subprocess.run([str(exe), "--fx-version", version, str(dll), str(shared), str(args.passes)], check=True,
                                           capture_output=True, text=True, env={**ENV, "DOTNET_ROOT": str(root)}).stdout) for _ in range(args.repeat)]
         results[label(version)[3:]] = {**best(runs), "version": version, "runs": runs}
         print(f"{label(version):>7}: " + "  ".join(f"{o} {results[label(version)[3:]][o]:6.1f} ns" for o in OPS), flush=True)
