@@ -1,7 +1,7 @@
 # netdecimal-bench: regenerate the charts and numbers of results/ with real .NET runtimes. Local lab tool, nothing runs in CI.
 # netdecimal must sit next to this checkout (or NETDECIMAL_REPO=...) and be built there: make build && make node.
 NETDECIMAL ?= $(abspath ../netdecimal)
-PY ?= uv run --python $(NETDECIMAL)/python/.venv/bin/python
+PY ?= uv run --no-project --with plotly --with kaleido --python $(NETDECIMAL)/python/.venv/bin/python
 MILLIONS ?= 5
 CASES ?= 10000000
 ONLY ?=
