@@ -1,9 +1,9 @@
 {
  "netdecimal": {
-  "version": "1.4.0rc2",
-  "commit": "d2a0bbe76afdc4f9804cabae7a74452f17ff7fc856086d918de06df783e0156f",
-  "describe": "v1.4.0-preview.2-4-gd2a0bbe",
-  "branch": "chore/ts-lint-and-make-fixes",
+  "version": "1.4.0",
+  "commit": "2c215e6cccfb9cf4962a19aa970872f27380c7cb3de8a4c8debdeb7c71673dc5",
+  "describe": "v1.4.0",
+  "branch": "main",
   "dirty": false
  },
  "machine": {
@@ -33,5 +33,5 @@
   "cases": 10000000,
   "only": ""
  },
- "date": "2026-12-23T15:35Z"
+ "date": "2026-12-27T10:18Z"
 }

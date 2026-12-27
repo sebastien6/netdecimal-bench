@@ -110,6 +110,43 @@
    },
    "examples": {}
   },
+  "styles": {
+   "cases": 1000000,
+   "results": {
+    "Python": {
+     "identical": 992023,
+     "known difference": 7977
+    },
+    "TypeScript": {
+     "identical": 992023,
+     "known difference": 7977
+    }
+   },
+   "examples": {
+    "Python: known difference: parsex": [
+     "parsex|092830e282ac29090c|511|de-DE",
+     "0|0|0|-2147483648",
+     "0|0|0|0"
+    ],
+    "TypeScript: known difference: parsex": [
+     "parsex|092830e282ac29090c|511|de-DE",
+     "0|0|0|-2147483648",
+     "0|0|0|0"
+    ]
+   }
+  },
+  "format": {
+   "cases": 1000000,
+   "results": {
+    "Python": {
+     "identical": 1000000
+    },
+    "TypeScript": {
+     "identical": 1000000
+    }
+   },
+   "examples": {}
+  },
   "json": {
    "cases": 1000000,
    "results": {
