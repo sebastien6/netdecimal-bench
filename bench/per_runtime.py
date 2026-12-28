@@ -16,7 +16,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from paths import NETDECIMAL, PARITY, RESULTS, WORK, stamp  # noqa: E402
+from paths import NETDECIMAL, PARITY, RESULTS, TOOLS, WORK, stamp  # noqa: E402
 from matrix import ENV, build, label, runtimes  # noqa: E402
 
 
@@ -24,8 +24,8 @@ def build_wire(out: Path) -> Path:
     """Compile the Newtonsoft oracle against .NET Core 3.1 from a scratch copy (the repository's lock file stays untouched)."""
     src = out / "wire-src"
     src.mkdir(parents=True, exist_ok=True)
-    shutil.copy(NETDECIMAL / "tools" / "wire_oracle" / "Program.cs", src / "Program.cs")
-    project = (NETDECIMAL / "tools" / "wire_oracle" / "WireOracle.csproj").read_text()
+    shutil.copy(TOOLS / "wire_oracle" / "Program.cs", src / "Program.cs")
+    project = (TOOLS / "wire_oracle" / "WireOracle.csproj").read_text()
     for old, new in (("<TargetFramework>net8.0</TargetFramework>", "<TargetFramework>netcoreapp3.1</TargetFramework>"),
                      ("<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>", "<RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>")):
         if old not in project:

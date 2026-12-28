@@ -24,12 +24,12 @@ Clone this repository **next to** netdecimal (or set `NETDECIMAL_REPO`), build n
     $PY bench/perf_matrix.py
     python3 bench/compare/run_compare.py --cases 200000 && $PY bench/compare/plot.py && $PY bench/compare/perf.py
 
-The oracle sources (`Oracle.csproj`, the generators, the JSON oracle) stay in the netdecimal repository, where its own CI uses them.
+Every line of .NET lives here, none in netdecimal: `tools/live_oracle` (System.Decimal), `tools/wire_oracle` (Newtonsoft.Json), `tools/stj_oracle` (System.Text.Json), `tools/members` (which .NET version has which member), the generators and comparers next to them, and `tools/parity` (the run that compares both packages with .NET). The answers they record are committed in netdecimal (`testdata/dotnet/`), so its tests replay them without .NET. To record again, run the `compare_*.py` scripts of `tools/live_oracle` with `--record` and the path of the file in netdecimal's `testdata/dotnet/` (the PR into netdecimal is yours to open).
 More .NET runtimes: `DOTNET_ORACLE_ROOT` (default `~/.dotnet-oracle`) is searched next to `/usr/bin/dotnet`; Microsoft's `dotnet-install.sh` fills it.
 
 ## Regenerate the results
 
-`make help` lists everything. The oracles and test suites stay in netdecimal, so build it first (`make build && make node` there), next to this checkout (or `NETDECIMAL_REPO=...`).
+`make help` lists everything. Build netdecimal first (`make build && make node` there), next to this checkout (or `NETDECIMAL_REPO=...`). `make parity-net8` is the one-runtime parity run (the chart of the netdecimal README), `make stj` compares System.Text.Json across runtimes, `make test` tests the tools.
 
     make results                       # parity, accuracy and perf on every installed .NET runtime, then results/provenance.json
     make results ONLY=3.1,8,11         # some runtimes only
