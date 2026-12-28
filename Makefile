@@ -10,7 +10,7 @@ ALLOW_DIRTY ?=
 export NETDECIMAL_REPO := $(NETDECIMAL)
 
 only = $(if $(ONLY),--only $(ONLY))
-.PHONY: help results parity parity-net8 stj accuracy perf compare check test
+.PHONY: help results parity parity-net8 stj accuracy perf compare check test bench-python bench-wire plot-perf
 
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -39,3 +39,9 @@ test: ## the tests of the tools themselves
 	$(PY) -m pytest -q -p no:cacheprovider tools
 check: ## the scripts compile
 	$(PY) -m py_compile bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
+bench-python: ## speed of the Python package: python Decimal, pure-Python NetDecimal and the Rust-backed NetDecimal, with the shared protocol (netdecimal built next to this repository)
+	$(PY) bench/python/bench_python.py
+bench-wire: ## netdecimal.wire against plain json and orjson (orjson is information only: uv fetches it for this run)
+	$(PY) --with orjson bench/python/bench_wire.py
+plot-perf: ## work/perf-python.png: the Python package, and the Rust core from the criterion data of netdecimal (run cargo bench there first)
+	$(PY) bench/plot_perf.py

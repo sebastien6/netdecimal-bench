@@ -2,9 +2,9 @@
 
     python bench/perf_matrix.py [--passes 200] [--repeat 5] [--results results] [--out target/perf] [--only 3.1,8,11]
 
-The same 1,000 pairs of business-like operands (``netdecimal/benchmarks/operands.txt``, one file for every language) go to System.Decimal on each runtime (``PerfOracle``,
+The same 1,000 pairs of business-like operands (``bench/protocol/operands.txt``, one file for every language) go to System.Decimal on each runtime (``PerfOracle``,
 compiled once against .NET Core 3.1) and to Python ``Decimal``, pure-Python NetDecimal and compiled NetDecimal here. Prints the numbers.
-The protocol is the same on every side (``netdecimal/benchmarks/METHOD.md``): a 1.5 s warm-up, 5 trials, the median, the cost of the loop itself subtracted.
+The protocol is the same on every side (``bench/protocol/METHOD.md``): a 1.5 s warm-up, 5 trials, the median, the cost of the loop itself subtracted.
 Each figure is the best of ``--repeat`` independent runs (every run is the median of 5 trials after a warm-up): a single run varies a lot
 with the JIT and the scheduler (the same runtime gave 5.7 to 18 ns for ``add`` on five runs), the best run is the steady state it can reach.
 Writes ``perf/dotnet.json``, ``perf/net<version>.png`` (and .html) per runtime and ``perf/dotnet_versions.png`` (and .html).
@@ -31,7 +31,7 @@ from paths import NETDECIMAL, RESULTS, TOOLS, WORK, stamp  # noqa: E402
 sys.path.insert(0, str(TOOLS))
 import charts  # noqa: E402
 
-sys.path.insert(0, str(NETDECIMAL / "benchmarks"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "protocol"))
 from matrix import ENV, label, runtimes  # noqa: E402
 import operands  # noqa: E402
 import workload  # noqa: E402
@@ -125,7 +125,7 @@ def main() -> int:
         "rust": ([NetDecimal(x) for x in a], [NetDecimal(x) for x in b], True),
     }
     py = {name: best([workload.measure(xs, ys, method_round=m) for _ in range(args.repeat)]) for name, (xs, ys, m) in cases.items()}
-    py["ts"] = best([json.loads(subprocess.run(["node", "--expose-gc", str(NETDECIMAL / "node" / "bench" / "perf.mjs"), str(shared)], check=True, capture_output=True, text=True,
+    py["ts"] = best([json.loads(subprocess.run(["node", "--expose-gc", str(Path(__file__).resolve().parent / "protocol" / "perf.mjs"), str(shared)], check=True, capture_output=True, text=True,
                                                 env={**os.environ, "NETDECIMAL_REPO": str(NETDECIMAL)}).stdout) for _ in range(args.repeat)])
     node = subprocess.run(["node", "-v"], capture_output=True, text=True).stdout.strip()
     where = f"{machine()}, netdecimal {netdecimal.__version__} ({netdecimal.BACKEND} backend), Node {node}, {stamp().split(' · ')[1]}"
