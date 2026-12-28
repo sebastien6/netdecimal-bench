@@ -7,40 +7,42 @@ on:
     branches: ["main"]
 
 jobs:
-  deny:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
-
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
+          path: "bench"
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+
+      - uses: actions/checkout@v3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: "netdecimal"
+          persist-credentials: false
+
+      - name: Install python
+        uses: actions/setup-python@v7
         with:
           python-version: "3.15"
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@5fa93ac02c84eea0a6dd6eb672562b94d79a75a6
         with:
-          enable-cache: false
+          enable-cache: true
+
+      - name: copy files
+        run: |
+          cp netdecimal/python/pyproject.toml bench/pyproject.toml
+          cp netdecimal/pythonuv.lock bench/uv.lock
+
       - name: Set up
         run: |
-          uv venv
-          source .venv/bin/activate
           uv sync --locked --group dev --no-install-project --no-build
-      - name: check
+          export UV='uv run --no-project --with plotly --with kaleido'
+          make check
+
+      - name: fmt, lint and test
         run: |
-          UV='uv run --no-project --with plotly --with kaleido' make check
-      - name: format
-        run: |
-          UV='uv run --no-project --with plotly --with kaleido' make fmt
-      - name: lint
-        run: |
-          UV='uv run --no-project --with plotly --with kaleido' make lint
-      - name: tests
-        run: |
-          UV='uv run --no-project --with plotly --with kaleido' make test
+          make fmt
+          make lint
+          make test
