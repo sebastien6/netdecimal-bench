@@ -1,0 +1,7 @@
+name: "CodeQL configuration"
+
+paths-ignore:
+  # C# test projects and files
+  - "**/*.Tests/**"
+  - "**/*Tests.cs"
+  - "**/*Test.cs"

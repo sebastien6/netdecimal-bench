@@ -1,0 +1,38 @@
+name: Makefile CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The tools that talk to the package (compare, parity) need netdecimal built next to this repository; the checks and
+      # the tests below do not, so it is not built here.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.15"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Check, lint and test
+        env:
+          # PY is empty: the CI runner has no netdecimal virtualenv; the tools run in the Python of setup-python.
+          PY: ""
+          UV: uv run --no-project --with pytest --with ruff --with plotly --with kaleido
+        run: |
+          make check
+          make lint
+          make test

@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from paths import COMPETITORS as COMP, LIVE, NETDECIMAL, NETDECIMAL_PYTHON, PARITY  # noqa: E402
+from paths import COMPETITORS as COMP, LIVE, NETDECIMAL_PYTHON, PARITY  # noqa: E402
 from matrix import ENV, build  # noqa: E402
 
 PY313 = COMP / "py313" / "bin" / "python"
@@ -92,7 +92,7 @@ def main() -> int:
         tmp = Path(tmp)
         oracle = build(tmp)
         for mix, gen in MIXES.items():
-            inputs, expected, answers = tmp / "in", tmp / "want", tmp / "got"
+            inputs, expected = tmp / "in", tmp / "want"
             with inputs.open("wb") as f:
                 subprocess.run([sys.executable, str(gen), str(args.cases), "1"], stdout=f, check=True)
             with inputs.open("rb") as i, expected.open("wb") as o:
