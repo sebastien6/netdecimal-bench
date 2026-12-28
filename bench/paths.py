@@ -1,13 +1,13 @@
-"""Where things are. The bench repository sits next to a checkout of netdecimal (or set NETDECIMAL_REPO) and reads its oracle sources from there."""
+"""Where things are. The bench repository holds every line of .NET and the tools around it; it sits next to a checkout of netdecimal (or set NETDECIMAL_REPO), which it tests and into which it writes recorded vectors."""
 import os
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
 NETDECIMAL = Path(os.environ.get("NETDECIMAL_REPO", BENCH.parent / "netdecimal")).resolve()
 NETDECIMAL_PYTHON = NETDECIMAL / "python" / ".venv" / "bin" / "python"  # netdecimal keeps its venv in python/.venv
-TOOLS = NETDECIMAL / "tools"  # charts.py (the shared plotly theme and the HTML + PNG writer) lives here
+TOOLS = BENCH / "tools"  # the oracles (.NET), the generators and comparers, the parity run, charts.py (the shared plotly theme)
 LIVE = TOOLS / "live_oracle"
-PARITY = NETDECIMAL / "tools" / "parity"
+PARITY = TOOLS / "parity"
 WORK = BENCH / "work"
 RESULTS = BENCH / "results"
 COMPETITORS = WORK / "competitors"

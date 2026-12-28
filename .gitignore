@@ -6,3 +6,7 @@ bin/
 reference-app/node/node_modules/
 reference-app/csharp/bin/
 reference-app/csharp/obj/
+tools/**/obj/
+tools/**/bin/
+tools/live_oracle/out*/
+tools/live_oracle/oracle*/
