@@ -12,6 +12,7 @@ Everything is measured against **real .NET** (the `System.Decimal` of the instal
 | NetDecimal vs .NET 3.1 to 11, 10M cases each | `bench/charts.py`, `bench/matrix.py` | `results/accuracy/net<v>.png` |
 | NetDecimal Python and TypeScript vs each runtime (arithmetic, casts, JSON) | `bench/per_runtime.py` | `results/parity/net<v>.png` (+ `.json`) |
 | `System.Decimal` speed on each runtime | `bench/perf_matrix.py` | `results/perf/net<v>.png`, `dotnet_versions.png`, `dotnet.json` |
+| System.Text.Json writer and reader on .NET 3.1 to 11 (59 million and 11.5 million cases) | `tools/stj_oracle/` (`make stj-writer`, `make stj-reader`) | `results/stj/` (counts, examples, README of the differences) |
 
 ## Setup
 

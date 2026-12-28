@@ -86,6 +86,29 @@ def compare_block(results: Path) -> str:
     return "<h2>Other libraries</h2>\n<p>Other decimal libraries against .NET 8, same inputs, default settings of each library.</p>\n" + "\n".join(figures) + "\n"
 
 
+def stj_block(results: Path) -> str:
+    sections = []
+    for kind, label in (("writer", "Writer (JsonSerializer)"), ("reader", "Reader (Utf8JsonReader, JsonDocument)")):
+        path = results / "stj" / f"{kind}.json"
+        if not path.is_file():
+            continue
+        d = json.loads(path.read_text(encoding="utf-8"))
+        rows = "\n".join(
+            f"<tr><th scope=row>{html.escape(v)}</th><td>{d['per_runtime'][v]['differs_from_reference']:,}</td></tr>" for v in d["runtimes"]
+        )
+        sections.append(
+            f"<h3>{label}</h3>\n<p>{d['cases']:,} cases on every runtime; answers that differ from .NET {html.escape(d['reference'])}:</p>\n"
+            f"<table class=meta>\n{rows}\n</table>\n<p><a href='stj/{kind}.json'>counts per category and examples</a></p>\n"
+        )
+    if not sections:
+        return ""
+    return (
+        "<h2>System.Text.Json</h2>\n<p>The writer and the reader of System.Text.Json on real .NET Core 3.1 to 11: every character, number shape, date, depth and byte "
+        "sequence, run on every runtime. Differences between runtimes are listed in "
+        f"<a href='{BENCH}/blob/main/results/stj/README.md'>results/stj/README.md</a>.</p>\n" + "".join(sections)
+    )
+
+
 PAGE = """<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -108,7 +131,7 @@ These pages show how close it is to the real thing and how fast it is. Every num
 by the code of <a href="{bench}">netdecimal-bench</a>; the method is in <a href="{bench}/blob/main/bench/protocol/METHOD.md">METHOD.md</a>.</p>
 {provenance}<h2>By .NET runtime</h2>
 <p>Interactive charts: hover shows the values. plotly.js loads from a CDN, so the charts need internet.</p>
-{runtimes}{compare}<h2>Run it yourself</h2>
+{runtimes}{compare}{stj}<h2>Run it yourself</h2>
 <p>Clone <a href="{bench}">netdecimal-bench</a> and see its README: the same runs, on your machine, with your .NET runtimes.</p>
 </html>
 """
@@ -121,7 +144,7 @@ def main(results: Path, site: Path) -> int:
     site.mkdir(parents=True, exist_ok=True)
     copy_results(results, site)
     (site / "index.html").write_text(
-        PAGE.format(repo=REPO, bench=BENCH, provenance=provenance_block(results), runtimes=runtime_table(results), compare=compare_block(results)),
+        PAGE.format(repo=REPO, bench=BENCH, provenance=provenance_block(results), runtimes=runtime_table(results), compare=compare_block(results), stj=stj_block(results)),
         encoding="utf-8",
     )
     (site / ".nojekyll").write_text("", encoding="utf-8")

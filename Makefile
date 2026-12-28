@@ -10,7 +10,7 @@ ALLOW_DIRTY ?=
 export NETDECIMAL_REPO := $(NETDECIMAL)
 
 only = $(if $(ONLY),--only $(ONLY))
-.PHONY: help results parity parity-net8 stj accuracy perf compare check test bench-python bench-wire plot-perf site
+.PHONY: help results parity parity-net8 accuracy perf compare check test bench-python bench-wire plot-perf site stj-writer stj-reader
 
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -33,14 +33,16 @@ parity-net8: ## netdecimal (Python and TypeScript) against .NET 8 in one run, 1M
 	dotnet build -c Release tools/wire_oracle -o work/wire-oracle -v q
 	$(PY) tools/parity/run.py --arithmetic-oracle work/oracle/Oracle.dll --json-oracle work/wire-oracle/WireOracle.dll --out work/parity.json $(if $(MILLIONS),--millions $(MILLIONS))
 	$(PY) tools/parity/plot.py
-stj: ## System.Text.Json writer oracle on every installed runtime: how the runtimes differ (COUNT trees, SEED)
-	$(PY) tools/stj_oracle/run_all.py $(or $(COUNT),20000) $(or $(SEED),1)
 test: ## the tests of the tools themselves
 	$(PY) -m pytest -q -p no:cacheprovider tools
 site: ## the website of the results (the "pages" workflow builds the same) into work/site
 	python3 tools/site/build.py results work/site
+stj-writer: ## System.Text.Json writer oracle on every installed runtime (SCALE=10 is the published run, about 59 million cases)
+	python3 tools/stj_oracle/run.py writer --scale $(or $(SCALE),1) --seed $(or $(SEED),1)
+stj-reader: ## System.Text.Json reader oracle on every installed runtime (SCALE=5 is the published run, about 11.5 million cases)
+	python3 tools/stj_oracle/run.py reader --scale $(or $(SCALE),1) --seed $(or $(SEED),1)
 check: ## the scripts compile
-	$(PY) -m py_compile tools/site/build.py bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
+	$(PY) -m py_compile tools/stj_oracle/*.py tools/site/build.py bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
 bench-python: ## speed of the Python package: python Decimal, pure-Python NetDecimal and the Rust-backed NetDecimal, with the shared protocol (netdecimal built next to this repository)
 	$(PY) bench/python/bench_python.py
 bench-wire: ## netdecimal.wire against plain json and orjson (orjson is information only: uv fetches it for this run)

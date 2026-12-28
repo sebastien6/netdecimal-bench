@@ -5,10 +5,13 @@
   <PropertyGroup>
     <OracleFramework Condition="'$(OracleFramework)' == ''">netcoreapp3.1</OracleFramework>
     <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <TargetFramework>$(OracleFramework)</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
+  <ItemGroup><Compile Include="Program.cs" /></ItemGroup>
 
 </Project>
