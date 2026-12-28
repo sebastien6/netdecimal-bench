@@ -1,4 +1,4 @@
-# netdecimal-bench: regenerate the charts and numbers of results/ with real .NET runtimes. Local lab tool, nothing runs in CI.
+# netdecimal-bench: regenerate the charts and numbers of results/ with real .NET runtimes. Local lab tool; CI only compiles, lints and tests the scripts (nothing there runs .NET).
 # netdecimal must sit next to this checkout (or NETDECIMAL_REPO=...) and be built there: make build && make node.
 NETDECIMAL ?= $(abspath ../netdecimal)
 PY ?= --python $(NETDECIMAL)/python/.venv/bin/python
@@ -11,7 +11,7 @@ ALLOW_DIRTY ?=
 export NETDECIMAL_REPO := $(NETDECIMAL)
 
 only = $(if $(ONLY),--only $(ONLY))
-.PHONY: help results parity parity-net8 accuracy perf compare check test bench-python bench-wire plot-perf site stj-writer stj-reader
+.PHONY: help results parity parity-net8 accuracy perf compare check lint test bench-python bench-wire plot-perf site stj-writer stj-reader
 
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -36,10 +36,8 @@ parity-net8: ## netdecimal (Python and TypeScript) against .NET 8 in one run, 1M
 	$(UV) tools/parity/plot.py
 test: ## the tests of the tools themselves
 	$(UV) -m pytest -q -p no:cacheprovider tools
-fmt:
-	$(UV) -m ruff format tools
-lint:
-	$(UV) -m ruff check tools && $(UV) -m mypy
+lint: ## ruff: syntax errors, undefined names, unused imports (pyproject.toml)
+	$(UV) -m ruff check tools bench reference-app
 site: ## the website of the results (the "pages" workflow builds the same) into work/site
 	$(UV) tools/site/build.py results work/site
 stj-writer: ## System.Text.Json writer oracle on every installed runtime (SCALE=10 is the published run, about 59 million cases)

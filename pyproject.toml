@@ -1,0 +1,9 @@
+# Only the settings of the tools; this repository is not a package. The tools run with `uv run --no-project`.
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["work"]
+
+[tool.ruff.lint]
+# Real errors only (syntax, undefined names, unused imports): the lab scripts are not held to a style.
+select = ["E9", "F"]

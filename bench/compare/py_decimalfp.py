@@ -36,7 +36,7 @@ def answer(line: str) -> str:
         return str(r)
     except ZeroDivisionError:
         return "ERR:div0"
-    except (ValueError, ArithmeticError) as e:
+    except (ValueError, ArithmeticError):
         return "ERR:format" if op == "parse" else "ERR:overflow"
     except Exception:
         return "ERR:format"

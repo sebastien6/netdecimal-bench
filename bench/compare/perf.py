@@ -11,7 +11,7 @@ from plotly.subplots import make_subplots
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from paths import BENCH, COMPETITORS, NETDECIMAL, NETDECIMAL_PYTHON, RESULTS, TOOLS  # noqa: E402
+from paths import COMPETITORS, NETDECIMAL_PYTHON, RESULTS, TOOLS  # noqa: E402
 
 sys.path.insert(0, str(TOOLS))
 import charts  # noqa: E402

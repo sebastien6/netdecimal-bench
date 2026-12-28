@@ -1,0 +1,17 @@
+project_name: netdecimal-bench
+global_settings:
+  severity_threshold: MEDIUM
+  ignore_paths:
+    - path: "work/**"
+      reason: Local run output (git ignores it); not our code.
+    - path: "**/.venv/**"
+      reason: Local virtualenv of third-party packages; not our code.
+    - path: "tools/**/test_*.py"
+      reason: >-
+        Tests of the lab tools. They use pytest asserts (bandit B101) and seeded random test data (B311) on purpose;
+        nothing here ships.
+    - path: "tools/**/gen_*.py"
+      reason: >-
+        Seeded generators of test data (bandit B311). The random numbers are test inputs, not security material.
+    - path: "results/**"
+      reason: Measured numbers and charts written by the tools (JSON, PNG); ASH reads hex digests there as secrets.

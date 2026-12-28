@@ -17,7 +17,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from paths import LIVE, NETDECIMAL, PARITY, RESULTS, WORK, stamp  # noqa: E402
+from paths import LIVE, PARITY, RESULTS, WORK, stamp  # noqa: E402
 from matrix import ENV, build, generate, label, runtimes
 
 

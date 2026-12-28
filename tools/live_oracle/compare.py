@@ -514,11 +514,6 @@ def create_chart(
     for row, name in enumerate(names, start=1):
         comparison = comparisons[name]
 
-        percentages = operation_percentages(
-            comparison.operations,
-            operations,
-        )
-
         for category_name, color in zip(
             CATEGORIES,
             COLORS,
