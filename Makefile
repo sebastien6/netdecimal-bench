@@ -10,7 +10,7 @@ ALLOW_DIRTY ?=
 export NETDECIMAL_REPO := $(NETDECIMAL)
 
 only = $(if $(ONLY),--only $(ONLY))
-.PHONY: help results parity parity-net8 stj accuracy perf compare check test bench-python bench-wire plot-perf
+.PHONY: help results parity parity-net8 stj accuracy perf compare check test bench-python bench-wire plot-perf site
 
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -37,8 +37,10 @@ stj: ## System.Text.Json writer oracle on every installed runtime: how the runti
 	$(PY) tools/stj_oracle/run_all.py $(or $(COUNT),20000) $(or $(SEED),1)
 test: ## the tests of the tools themselves
 	$(PY) -m pytest -q -p no:cacheprovider tools
+site: ## the website of the results (the "pages" workflow builds the same) into work/site
+	python3 tools/site/build.py results work/site
 check: ## the scripts compile
-	$(PY) -m py_compile bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
+	$(PY) -m py_compile tools/site/build.py bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
 bench-python: ## speed of the Python package: python Decimal, pure-Python NetDecimal and the Rust-backed NetDecimal, with the shared protocol (netdecimal built next to this repository)
 	$(PY) bench/python/bench_python.py
 bench-wire: ## netdecimal.wire against plain json and orjson (orjson is information only: uv fetches it for this run)
