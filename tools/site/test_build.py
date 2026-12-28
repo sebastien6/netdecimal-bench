@@ -24,5 +24,15 @@ def test_index_links_each_runtime_and_copies_the_files(tmp_path: Path) -> None:
     assert (site / "parity/net11.json").is_file() and (site / "compare/libraries.png").is_file() and not (site / "notes.txt").exists()
 
 
+def test_index_shows_the_stj_counts(tmp_path: Path) -> None:
+    results, site = tmp_path / "results", tmp_path / "site"
+    (results / "stj").mkdir(parents=True)
+    (results / "stj" / "writer.json").write_text(json.dumps({"cases": 1234567, "reference": "8.0.34", "runtimes": ["3.1.32", "8.0.34"],
+                                                            "per_runtime": {"3.1.32": {"differs_from_reference": 99}, "8.0.34": {"differs_from_reference": 0}}}))
+    assert build.main(results, site) == 0
+    index = (site / "index.html").read_text()
+    assert "1,234,567 cases" in index and "<td>99</td>" in index and (site / "stj" / "writer.json").is_file()
+
+
 def test_a_missing_results_folder_is_an_error(tmp_path: Path) -> None:
     assert build.main(tmp_path / "nope", tmp_path / "site") == 1

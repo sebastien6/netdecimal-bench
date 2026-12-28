@@ -1,10 +1,13 @@
-// Writer oracle for System.Text.Json. Reads one line per case: [option set, tagged tree] (the trees of tools/wire_oracle/gen.py) and writes, per line,
-// "OK:" and the base64 of what JsonSerializer.Serialize returns for the object graph, or "ERR:" and the type of the exception (messages differ between
-// versions and are not part of the contract). The object graph is what an application builds: Dictionary<string, object>, List<object>, long, BigInteger,
-// double, decimal, string, DateTime, DateTimeOffset, bool, null.
+// Writer oracle for System.Text.Json. Reads one line per case: [option set, tagged tree, category] (the trees of gen_extreme.py and tools/wire_oracle/gen.py) and writes,
+// per line, "OK:" and the base64 of what JsonSerializer.Serialize returns for the object graph, "ERR:" and the type of the exception thrown by the serializer (messages
+// differ between versions and are not part of the contract), "UNSUPPORTED" when the runtime lacks the option or the type, or "BUILD:" and the exception type when the
+// object graph itself could not be built (a bug of the case generator, never an answer of System.Text.Json).
+// The object graph is what an application builds: Dictionary<string, object>, List<object>, long, BigInteger, double, float, decimal, string, DateTime,
+// DateTimeOffset, DateOnly, bool, null.
 //
-// Option sets: default, relaxed (JavaScriptEncoder.UnsafeRelaxedJsonEscaping), string (JsonNumberHandling.WriteAsString), relaxed+string.
-// JsonNumberHandling exists since .NET 5: on 3.1 the "string" sets answer "ERR:Unsupported". It is reached by reflection so that one build runs everywhere.
+// Option sets: default; relaxed (UnsafeRelaxedJsonEscaping); string (JsonNumberHandling.WriteAsString, .NET 5+); relaxed+string; indented (WriteIndented);
+// ignorenull (IgnoreNullValues); camelkeys (DictionaryKeyPolicy = CamelCase); ranges-all (JavaScriptEncoder.Create(UnicodeRanges.All)).
+// Members that a runtime lacks are reached by reflection so that one build (netcoreapp3.1) runs everywhere.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,31 +17,47 @@ using System.Numerics;
 using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using System.Text.Json;
 
 internal static class Program
 {
     private static readonly Dictionary<string, JsonSerializerOptions> Sets = new Dictionary<string, JsonSerializerOptions>();
 
-    private static JsonSerializerOptions Make(bool relaxed, bool asString)
+    private static JsonSerializerOptions Make(string name)
     {
         var o = new JsonSerializerOptions();
-        if (relaxed) o.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
-        if (asString)
+        switch (name)
         {
-            var p = typeof(JsonSerializerOptions).GetProperty("NumberHandling");
-            if (p == null) return null;
-            p.SetValue(o, Enum.ToObject(p.PropertyType, 1)); // JsonNumberHandling.WriteAsString
+            case "default": break;
+            case "relaxed": o.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping; break;
+            case "relaxed+string": o.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping; return SetEnum(o, "NumberHandling", 2);
+            case "string": return SetEnum(o, "NumberHandling", 2); // JsonNumberHandling.WriteAsString (Strict = 0, AllowReadingFromString = 1, WriteAsString = 2)
+            case "indented": o.WriteIndented = true; break;
+            case "ignorenull": return SetEnum(o, "IgnoreNullValues", true);
+            case "camelkeys": o.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase; break;
+            case "ranges-all": o.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All); break;
+            default: throw new ArgumentException("unknown option set " + name);
         }
         return o;
     }
 
+    private static JsonSerializerOptions SetEnum(JsonSerializerOptions o, string property, object value)
+    {
+        var p = typeof(JsonSerializerOptions).GetProperty(property);
+        if (p == null) return null;
+        p.SetValue(o, value is int ? Enum.ToObject(p.PropertyType, (int)value) : value);
+        return o;
+    }
+
+    // the trees of the depth cases are deeper than the default limit of 64 of the parser that reads them
+    private static readonly JsonDocumentOptions InputOptions = new JsonDocumentOptions { MaxDepth = 100000 };
+    private static readonly string[] Names = { "default", "relaxed", "string", "relaxed+string", "indented", "ignorenull", "camelkeys", "ranges-all" };
+    private static readonly Type DateOnlyType = Type.GetType("System.DateOnly");
+
     private static void Main()
     {
-        Sets["default"] = Make(false, false);
-        Sets["relaxed"] = Make(true, false);
-        Sets["string"] = Make(false, true);
-        Sets["relaxed+string"] = Make(true, true);
+        foreach (var name in Names) Sets[name] = Make(name);
         var stdout = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false), 1 << 16) { NewLine = "\n" };
         string line;
         while ((line = Console.In.ReadLine()) != null)
@@ -46,21 +65,31 @@ internal static class Program
             string answer;
             try
             {
-                using (var doc = JsonDocument.Parse(line))
+                using (var doc = JsonDocument.Parse(line, InputOptions))
                 {
                     var root = doc.RootElement;
                     var options = Sets[root[0].GetString()];
-                    if (options == null) answer = "ERR:Unsupported";
+                    object graph = null;
+                    string buildFailure = null;
+                    try { graph = Build(root[1]); }
+                    catch (NotSupportedException) { buildFailure = "UNSUPPORTED"; }
+                    catch (Exception e) { buildFailure = "BUILD:" + e.GetType().Name; }
+                    if (buildFailure != null) answer = buildFailure;
+                    else if (options == null) answer = "UNSUPPORTED";
                     else
                     {
-                        var text = JsonSerializer.Serialize(Build(root[1]), typeof(object), options);
-                        answer = "OK:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
+                        try
+                        {
+                            var text = JsonSerializer.Serialize(graph, typeof(object), options);
+                            answer = "OK:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
+                        }
+                        catch (Exception e) { answer = "ERR:" + e.GetType().Name; }
                     }
                 }
             }
             catch (Exception e)
             {
-                answer = "ERR:" + e.GetType().Name;
+                answer = "BUILD:input:" + e.GetType().Name;
             }
             stdout.WriteLine(answer);
         }
@@ -84,9 +113,16 @@ internal static class Program
                 var i = BigInteger.Parse(t[1].GetString(), CultureInfo.InvariantCulture);
                 return i >= long.MinValue && i <= long.MaxValue ? (object)(long)i : i;
             case "f": return BitConverter.Int64BitsToDouble(unchecked((long)Convert.ToUInt64(t[1].GetString(), 16)));
+            case "g": return BitConverter.ToSingle(BitConverter.GetBytes(Convert.ToUInt32(t[1].GetString(), 16)), 0);
             case "d": return decimal.Parse(t[1].GetString(), NumberStyles.Number, CultureInfo.InvariantCulture);
             case "s": return Utf16(t[1]);
             case "day": return new DateTime(t[1].GetInt32(), t[2].GetInt32(), t[3].GetInt32());
+            case "do":
+                if (DateOnlyType == null) throw new NotSupportedException();
+                return Activator.CreateInstance(DateOnlyType, t[1].GetInt32(), t[2].GetInt32(), t[3].GetInt32());
+            case "to": // DateTimeOffset, offset 0 included: year, month, day, hour, minute, second, ticks, offset in minutes
+                return new DateTimeOffset(new DateTime(t[1].GetInt32(), t[2].GetInt32(), t[3].GetInt32(), t[4].GetInt32(), t[5].GetInt32(), t[6].GetInt32()).AddTicks(t[7].GetInt64()),
+                    TimeSpan.FromMinutes(t[8].GetInt32()));
             case "t": // year, month, day, hour, minute, second, ticks, offset in minutes or null
                 var when = new DateTime(t[1].GetInt32(), t[2].GetInt32(), t[3].GetInt32(), t[4].GetInt32(), t[5].GetInt32(), t[6].GetInt32()).AddTicks(t[7].GetInt64());
                 if (t[8].ValueKind == JsonValueKind.Null) return when;
