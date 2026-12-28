@@ -2,6 +2,8 @@
 
 Accuracy, parity and speed measurements for [netdecimal](https://github.com/sebastien6/netdecimal), kept out of the library repository so that repository stays about the code.
 
+**Website:** <https://sebastien6.github.io/netdecimal-bench/> (an index and every chart page, rebuilt by the `pages` workflow when `results/` changes; `make site` builds it locally into `work/site`).
+
 Everything is measured against **real .NET** (the `System.Decimal` of the installed runtimes), never against numbers typed by hand.
 
 | What | Script | Result |
