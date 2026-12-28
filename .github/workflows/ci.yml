@@ -31,17 +31,16 @@ jobs:
         run: |
           uv venv
           source .venv/bin/activate
-          uv sync --project python --locked --group dev --no-install-project --no-build
-          export PY="--python .venv/bin/python"
+          uv sync --locked --group dev --no-install-project --no-build
       - name: check
         run: |
-          make check
+          UV='uv run --no-project --with plotly --with kaleido' make check
       - name: format
         run: |
-          make fmt
+          UV='uv run --no-project --with plotly --with kaleido' make fmt
       - name: lint
         run: |
-          make lint
+          UV='uv run --no-project --with plotly --with kaleido' make lint
       - name: tests
         run: |
-          make test
+          UV='uv run --no-project --with plotly --with kaleido' make test
