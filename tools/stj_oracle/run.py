@@ -2,6 +2,7 @@
 
     python run.py writer [--scale 1] [--seed 1]      cases of gen_extreme.py (millions: every character, decimal scale, double edge, date, depth ...)
     python run.py reader [--scale 1] [--seed 1]      cases of gen_read.py (every number shape, escape, byte sequence, option set ...)
+    python run.py newtonsoft-reader [--scale 1] [--seed 1]   cases of ../newtonsoft_oracle/gen_nread.py, read by Newtonsoft.Json (JsonTextReader)
 
 The oracle (StjOracle.csproj, StjReadOracle.csproj) is built once for .NET Core 3.1 and run with ``--fx-version`` on each runtime found in ~/.dotnet-oracle and in
 the system dotnet, all runtimes at the same time. Prints, per runtime, how many answers are OK / ERR / UNSUPPORTED (an UNSUPPORTED answer is never counted as a difference) and how many differ from the reference runtime
@@ -25,7 +26,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[1]
 WORK = BENCH / "work"
-PROJECTS = {"writer": ("StjOracle.csproj", "gen_extreme.py", "StjOracle.dll"), "reader": ("StjReadOracle.csproj", "gen_read.py", "StjReadOracle.dll")}
+NEWTONSOFT = HERE.parent / "newtonsoft_oracle"
+# kind: (project, generator, assembly, folder of the raw answers, folder of the summary)
+PROJECTS = {
+    "writer": (HERE / "StjOracle.csproj", HERE / "gen_extreme.py", "StjOracle.dll", "stj-writer", "stj"),
+    "reader": (HERE / "StjReadOracle.csproj", HERE / "gen_read.py", "StjReadOracle.dll", "stj-reader", "stj"),
+    "newtonsoft-reader": (NEWTONSOFT / "NewtonsoftReadOracle.csproj", NEWTONSOFT / "gen_nread.py", "NewtonsoftReadOracle.dll", "newtonsoft-reader", "newtonsoft"),
+}
 HEAD = re.compile(r'^\["([^"]*)"')
 TAIL = re.compile(r',"([^"]*)"\]\n?$')
 EXAMPLES = 3
@@ -55,18 +62,18 @@ def main() -> int:
     ap.add_argument("--reference", default="8")
     ap.add_argument("--only", default="", help="comma separated major versions to run, e.g. 3.1,8,11 (3.1 means 3.1.x)")
     ap.add_argument("--out", default="")
-    ap.add_argument("--results", default=str(BENCH / "results" / "stj"))
+    ap.add_argument("--results", default="", help="folder of the summary (default results/stj, results/newtonsoft for the Newtonsoft oracle)")
     args = ap.parse_args()
-    project, generator, dll_name = PROJECTS[args.kind]
-    out = Path(args.out) if args.out else WORK / f"stj-{args.kind}-runs"
+    project, generator, dll_name, raw, folder = PROJECTS[args.kind]
+    out = Path(args.out) if args.out else WORK / f"{raw}-runs"
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["dotnet", "build", str(HERE / project), "-c", "Release", "-o", str(WORK / f"stj-{args.kind}-oracle"), "-v", "q", "--nologo"], check=True)
-    dll = WORK / f"stj-{args.kind}-oracle" / dll_name
+    subprocess.run(["dotnet", "build", str(project), "-c", "Release", "-o", str(WORK / f"{raw}-oracle"), "-v", "q", "--nologo"], check=True)
+    dll = WORK / f"{raw}-oracle" / dll_name
 
     cases = out / "cases.jsonl"
     started = time.time()
     with open(cases, "w") as f:
-        subprocess.run([sys.executable, str(HERE / generator), str(args.scale), str(args.seed)], stdout=f, check=True)
+        subprocess.run([sys.executable, str(generator), str(args.scale), str(args.seed)], stdout=f, check=True)
     print(f"cases written in {time.time() - started:.0f}s")
 
     wanted = [w for w in args.only.split(",") if w]
@@ -136,7 +143,7 @@ def main() -> int:
         "categories": {c: {"cases": cat_cases[c], "differs": dict(cat_diff.get(c, {}))} for c in sorted(cat_cases)},
         "examples": {c: dict(e) for c, e in sorted(examples.items())},
     }
-    results = Path(args.results)
+    results = Path(args.results) if args.results else BENCH / "results" / folder
     results.mkdir(parents=True, exist_ok=True)
     (results / f"{args.kind}.json").write_text(json.dumps(summary, indent=1, ensure_ascii=True) + "\n")
     print(f"\nsummary written to {results / (args.kind + '.json')}")

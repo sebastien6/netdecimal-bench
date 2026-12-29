@@ -43,3 +43,13 @@ def test_reader_cases_cover_every_escape_and_byte() -> None:
     assert {name for name, _, _ in cases} == {"default", "comments", "allowcomments", "deep", "doc"}
     for _, b64, _ in cases[:2000]:
         base64.b64decode(b64, validate=True)
+
+
+def test_newtonsoft_reader_cases_are_deterministic_and_cover_the_leniencies() -> None:
+    a, b = lines("../newtonsoft_oracle/gen_nread.py", "0.001"), lines("../newtonsoft_oracle/gen_nread.py", "0.001")
+    assert a == b
+    count = Counter(cat for _, _, cat in a)
+    assert count["s-escape-u"] == 2 * 0x10000  # default and jtoken, every \\u value
+    assert {"comment", "quotes-and-names", "literal", "commas-and-structure", "constructors-and-dates", "string-shapes", "duplicate-names", "depth-extra"} <= set(count)
+    assert all(name in {"default", "decimal", "deep", "stream", "jtoken"} for name, _, _ in a)
+    assert all(base64.b64decode(data) is not None for _, data, _ in a)

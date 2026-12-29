@@ -1,0 +1,608 @@
+{
+ "kind": "newtonsoft-reader",
+ "scale": 5.0,
+ "seed": 2,
+ "cases": 13112433,
+ "reference": "8.0.34",
+ "runtimes": [
+  "3.1.32",
+  "5.0.17",
+  "6.0.36",
+  "7.0.20",
+  "8.0.34",
+  "9.0.23",
+  "10.0.16",
+  "11.0.1"
+ ],
+ "per_runtime": {
+  "3.1.32": {
+   "OK": 7023318,
+   "ERR": 6089115,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 113
+  },
+  "5.0.17": {
+   "OK": 7023318,
+   "ERR": 6089115,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 113
+  },
+  "6.0.36": {
+   "OK": 7023318,
+   "ERR": 6089115,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 21
+  },
+  "7.0.20": {
+   "OK": 7023318,
+   "ERR": 6089115,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 21
+  },
+  "8.0.34": {
+   "OK": 7023316,
+   "ERR": 6089117,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 0
+  },
+  "9.0.23": {
+   "OK": 7023316,
+   "ERR": 6089117,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 0
+  },
+  "10.0.16": {
+   "OK": 7023316,
+   "ERR": 6089117,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 0
+  },
+  "11.0.1": {
+   "OK": 7023316,
+   "ERR": 6089117,
+   "UNSUPPORTED": 0,
+   "BUILD": 0,
+   "OTHER": 0,
+   "differs_from_reference": 0
+  }
+ },
+ "categories": {
+  "commas-and-structure": {
+   "cases": 90,
+   "differs": {}
+  },
+  "comment": {
+   "cases": 576,
+   "differs": {}
+  },
+  "constructors-and-dates": {
+   "cases": 60,
+   "differs": {}
+  },
+  "depth-extra": {
+   "cases": 186,
+   "differs": {}
+  },
+  "depth-extra-empty": {
+   "cases": 186,
+   "differs": {}
+  },
+  "depth-extra-unclosed": {
+   "cases": 124,
+   "differs": {}
+  },
+  "duplicate-names": {
+   "cases": 34,
+   "differs": {}
+  },
+  "empty-and-minimal": {
+   "cases": 27,
+   "differs": {}
+  },
+  "literal": {
+   "cases": 975,
+   "differs": {}
+  },
+  "numbers-extra": {
+   "cases": 114,
+   "differs": {}
+  },
+  "numbers-extra-top": {
+   "cases": 38,
+   "differs": {}
+  },
+  "numbers-random": {
+   "cases": 1500000,
+   "differs": {
+    "3.1.32": 4,
+    "5.0.17": 4
+   }
+  },
+  "quotes-and-names": {
+   "cases": 72,
+   "differs": {}
+  },
+  "s-bom": {
+   "cases": 40,
+   "differs": {
+    "3.1.32": 2,
+    "5.0.17": 2,
+    "6.0.36": 2,
+    "7.0.20": 2
+   }
+  },
+  "s-byte-between-tokens": {
+   "cases": 5120,
+   "differs": {}
+  },
+  "s-comment": {
+   "cases": 3360,
+   "differs": {}
+  },
+  "s-damaged-document": {
+   "cases": 7498629,
+   "differs": {
+    "3.1.32": 28,
+    "5.0.17": 28
+   }
+  },
+  "s-depth-a": {
+   "cases": 1280,
+   "differs": {}
+  },
+  "s-depth-a-cut": {
+   "cases": 320,
+   "differs": {}
+  },
+  "s-depth-empty": {
+   "cases": 48,
+   "differs": {}
+  },
+  "s-depth-mixed": {
+   "cases": 1280,
+   "differs": {}
+  },
+  "s-depth-mixed-cut": {
+   "cases": 320,
+   "differs": {}
+  },
+  "s-depth-o": {
+   "cases": 1280,
+   "differs": {}
+  },
+  "s-depth-o-cut": {
+   "cases": 320,
+   "differs": {}
+  },
+  "s-depth-unclosed": {
+   "cases": 48,
+   "differs": {}
+  },
+  "s-escape-letter": {
+   "cases": 512,
+   "differs": {}
+  },
+  "s-escape-shapes": {
+   "cases": 270,
+   "differs": {}
+  },
+  "s-escape-shapes-key": {
+   "cases": 270,
+   "differs": {}
+  },
+  "s-escape-u": {
+   "cases": 131072,
+   "differs": {}
+  },
+  "s-escape-u-key": {
+   "cases": 131072,
+   "differs": {}
+  },
+  "s-escape-u-lower": {
+   "cases": 131072,
+   "differs": {}
+  },
+  "s-key-byte": {
+   "cases": 512,
+   "differs": {}
+  },
+  "s-literal-in-array": {
+   "cases": 94,
+   "differs": {}
+  },
+  "s-literal-in-object": {
+   "cases": 94,
+   "differs": {}
+  },
+  "s-literal-top": {
+   "cases": 94,
+   "differs": {}
+  },
+  "s-literal-twice": {
+   "cases": 94,
+   "differs": {}
+  },
+  "s-literal-twice-top": {
+   "cases": 94,
+   "differs": {}
+  },
+  "s-number-in-array": {
+   "cases": 25920,
+   "differs": {}
+  },
+  "s-number-in-object": {
+   "cases": 25920,
+   "differs": {}
+  },
+  "s-number-random": {
+   "cases": 1499847,
+   "differs": {
+    "3.1.32": 60,
+    "5.0.17": 60
+   }
+  },
+  "s-number-then": {
+   "cases": 362880,
+   "differs": {}
+  },
+  "s-number-top": {
+   "cases": 25920,
+   "differs": {}
+  },
+  "s-number-value": {
+   "cases": 1128,
+   "differs": {}
+  },
+  "s-punctuation": {
+   "cases": 488,
+   "differs": {}
+  },
+  "s-string-byte": {
+   "cases": 512,
+   "differs": {}
+  },
+  "s-string-byte-in-text": {
+   "cases": 512,
+   "differs": {}
+  },
+  "s-trailing-comma": {
+   "cases": 104,
+   "differs": {}
+  },
+  "s-utf16-input": {
+   "cases": 8,
+   "differs": {}
+  },
+  "s-utf8-cut": {
+   "cases": 184,
+   "differs": {}
+  },
+  "s-utf8-cut-open": {
+   "cases": 184,
+   "differs": {
+    "3.1.32": 19,
+    "5.0.17": 19,
+    "6.0.36": 19,
+    "7.0.20": 19
+   }
+  },
+  "s-utf8-four-bytes": {
+   "cases": 96000,
+   "differs": {}
+  },
+  "s-utf8-surrogate": {
+   "cases": 16,
+   "differs": {}
+  },
+  "s-utf8-three-bytes": {
+   "cases": 96000,
+   "differs": {}
+  },
+  "s-utf8-two-bytes": {
+   "cases": 65536,
+   "differs": {}
+  },
+  "s-valid-document": {
+   "cases": 1499643,
+   "differs": {}
+  },
+  "s-whitespace": {
+   "cases": 28,
+   "differs": {}
+  },
+  "string-shapes": {
+   "cases": 1196,
+   "differs": {}
+  },
+  "trailing-content": {
+   "cases": 42,
+   "differs": {}
+  },
+  "whitespace": {
+   "cases": 588,
+   "differs": {}
+  }
+ },
+ "examples": {
+  "numbers-random": {
+   "3.1.32": [
+    {
+     "set": "default",
+     "case": "[\"default\",\"WzU5NzAxNTA3Njc3MDE3MTg4LjBd\",\"numbers-random\"]",
+     "reference": "OK:WztGNDM2YTgzNDY4ZWI0OWE4YztdOw==",
+     "this": "OK:WztGNDM2YTgzNDY4ZWI0OWE4ZDtdOw=="
+    },
+    {
+     "set": "jtoken",
+     "case": "[\"jtoken\",\"WzU5NzAxNTA3Njc3MDE3MTg4LjBd\",\"numbers-random\"]",
+     "reference": "OK:WztGNDM2YTgzNDY4ZWI0OWE4YztdOw==",
+     "this": "OK:WztGNDM2YTgzNDY4ZWI0OWE4ZDtdOw=="
+    },
+    {
+     "set": "default",
+     "case": "[\"default\",\"Wy0xNTIzMDIzMTA0NDUxMzcyNS4wXQ==\",\"numbers-random\"]",
+     "reference": "OK:WztGYzM0YjBkZTgzZmEwYWZkZTtdOw==",
+     "this": "OK:WztGYzM0YjBkZTgzZmEwYWZkZjtdOw=="
+    }
+   ],
+   "5.0.17": [
+    {
+     "set": "default",
+     "case": "[\"default\",\"WzU5NzAxNTA3Njc3MDE3MTg4LjBd\",\"numbers-random\"]",
+     "reference": "OK:WztGNDM2YTgzNDY4ZWI0OWE4YztdOw==",
+     "this": "OK:WztGNDM2YTgzNDY4ZWI0OWE4ZDtdOw=="
+    },
+    {
+     "set": "jtoken",
+     "case": "[\"jtoken\",\"WzU5NzAxNTA3Njc3MDE3MTg4LjBd\",\"numbers-random\"]",
+     "reference": "OK:WztGNDM2YTgzNDY4ZWI0OWE4YztdOw==",
+     "this": "OK:WztGNDM2YTgzNDY4ZWI0OWE4ZDtdOw=="
+    },
+    {
+     "set": "default",
+     "case": "[\"default\",\"Wy0xNTIzMDIzMTA0NDUxMzcyNS4wXQ==\",\"numbers-random\"]",
+     "reference": "OK:WztGYzM0YjBkZTgzZmEwYWZkZTtdOw==",
+     "this": "OK:WztGYzM0YjBkZTgzZmEwYWZkZjtdOw=="
+    }
+   ]
+  },
+  "s-bom": {
+   "3.1.32": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"77s=\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"//4AAFsxXQ==\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    }
+   ],
+   "5.0.17": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"77s=\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"//4AAFsxXQ==\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    }
+   ],
+   "6.0.36": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"77s=\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"//4AAFsxXQ==\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    }
+   ],
+   "7.0.20": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"77s=\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"//4AAFsxXQ==\",\"s-bom\"]",
+     "reference": "ERR:JsonReaderException@0,0:",
+     "this": "OK:"
+    }
+   ]
+  },
+  "s-damaged-document": {
+   "3.1.32": [
+    {
+     "set": "default",
+     "case": "[\"default\",\"MjA0MjQyMDQyNDM2NTI3NjIuMA==\",\"s-damaged-document\"]",
+     "reference": "OK:RjQzNTIyM2VkMjdiMGQ0MjY7",
+     "this": "OK:RjQzNTIyM2VkMjdiMGQ0Mjc7"
+    },
+    {
+     "set": "jtoken",
+     "case": "[\"jtoken\",\"MjA0MjQyMDQyNDM2NTI3NjIuMA==\",\"s-damaged-document\"]",
+     "reference": "OK:RjQzNTIyM2VkMjdiMGQ0MjY7",
+     "this": "OK:RjQzNTIyM2VkMjdiMGQ0Mjc7"
+    },
+    {
+     "set": "default",
+     "case": "[\"default\",\"OTkzOTQ1MjczMjMzNjE1NDQuMA==\",\"s-damaged-document\"]",
+     "reference": "OK:RjQzNzYxMWVjYmM1YmExMTA7",
+     "this": "OK:RjQzNzYxMWVjYmM1YmExMTE7"
+    }
+   ],
+   "5.0.17": [
+    {
+     "set": "default",
+     "case": "[\"default\",\"MjA0MjQyMDQyNDM2NTI3NjIuMA==\",\"s-damaged-document\"]",
+     "reference": "OK:RjQzNTIyM2VkMjdiMGQ0MjY7",
+     "this": "OK:RjQzNTIyM2VkMjdiMGQ0Mjc7"
+    },
+    {
+     "set": "jtoken",
+     "case": "[\"jtoken\",\"MjA0MjQyMDQyNDM2NTI3NjIuMA==\",\"s-damaged-document\"]",
+     "reference": "OK:RjQzNTIyM2VkMjdiMGQ0MjY7",
+     "this": "OK:RjQzNTIyM2VkMjdiMGQ0Mjc7"
+    },
+    {
+     "set": "default",
+     "case": "[\"default\",\"OTkzOTQ1MjczMjMzNjE1NDQuMA==\",\"s-damaged-document\"]",
+     "reference": "OK:RjQzNzYxMWVjYmM1YmExMTA7",
+     "this": "OK:RjQzNzYxMWVjYmM1YmExMTE7"
+    }
+   ]
+  },
+  "s-number-random": {
+   "3.1.32": [
+    {
+     "set": "default",
+     "case": "[\"default\",\"Wy05MzcxMjQ1NDE1NzQyMjEzLjBd\",\"s-number-random\"]",
+     "reference": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MjtdOw==",
+     "this": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MztdOw=="
+    },
+    {
+     "set": "jtoken",
+     "case": "[\"jtoken\",\"Wy05MzcxMjQ1NDE1NzQyMjEzLjBd\",\"s-number-random\"]",
+     "reference": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MjtdOw==",
+     "this": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MztdOw=="
+    },
+    {
+     "set": "default",
+     "case": "[\"default\",\"WzkwNDA1NTE3OTA4OTMwODkuMF0=\",\"s-number-random\"]",
+     "reference": "OK:WztGNDM0MDBmMmFiZjA4ZWMxMDtdOw==",
+     "this": "OK:WztGNDM0MDBmMmFiZjA4ZWMxMTtdOw=="
+    }
+   ],
+   "5.0.17": [
+    {
+     "set": "default",
+     "case": "[\"default\",\"Wy05MzcxMjQ1NDE1NzQyMjEzLjBd\",\"s-number-random\"]",
+     "reference": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MjtdOw==",
+     "this": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MztdOw=="
+    },
+    {
+     "set": "jtoken",
+     "case": "[\"jtoken\",\"Wy05MzcxMjQ1NDE1NzQyMjEzLjBd\",\"s-number-random\"]",
+     "reference": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MjtdOw==",
+     "this": "OK:WztGYzM0MGE1OGM4ZDBkZGQ4MztdOw=="
+    },
+    {
+     "set": "default",
+     "case": "[\"default\",\"WzkwNDA1NTE3OTA4OTMwODkuMF0=\",\"s-number-random\"]",
+     "reference": "OK:WztGNDM0MDBmMmFiZjA4ZWMxMDtdOw==",
+     "this": "OK:WztGNDM0MDBmMmFiZjA4ZWMxMTtdOw=="
+    }
+   ]
+  },
+  "s-utf8-cut-open": {
+   "3.1.32": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IsI=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"It8=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IuA=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    }
+   ],
+   "5.0.17": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IsI=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"It8=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IuA=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    }
+   ],
+   "6.0.36": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IsI=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"It8=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IuA=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    }
+   ],
+   "7.0.20": [
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IsI=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"It8=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    },
+    {
+     "set": "stream",
+     "case": "[\"stream\",\"IuA=\",\"s-utf8-cut-open\"]",
+     "reference": "ERR:JsonReaderException@1,2:",
+     "this": "ERR:JsonReaderException@1,1:"
+    }
+   ]
+  }
+ }
+}
