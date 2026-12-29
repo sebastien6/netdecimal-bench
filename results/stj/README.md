@@ -36,7 +36,23 @@ every byte between tokens, literals, punctuation, comments and trailing commas u
 | runtime | differs | what |
 |---|---|---|
 | 3.1, 5.0, 6.0 | 141 | `TryGetDouble` is one unit in the last place off for some 16 to 17 digit integers written with `.0` (`9040551790893089.0`); fixed in 7.0 |
-| 7.0 to 11 | 0 | |
+| 7.0 to 11 | 0 | (but `-9777243666452067328.0` is one unit in the last place off on every runtime) |
+
+## netdecimal's System.Text.Json reader against this run
+
+`cargo run --release -p netdecimal-core --features json --example stj_read_replay -- work/stj-reader-runs <version> [floats]` (in the netdecimal repository) replays the cases of the reader run
+through `netdecimal_core::json::parse_stj` and compares the events and the decimal of every number with what each runtime answered. The option sets `default` and `doc` are compared (9,024,324 of
+the 11,554,962 cases; the others read comments or trailing commas, which the core reader refuses). A string, a name or a number that .NET reads but cannot convert (a lone surrogate, bytes that are not
+UTF-8, a number beyond a decimal) is refused by the core and counted separately (1,283,585 cases).
+
+| runtime | compared | different |
+|---|---|---|
+| 3.1, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0 | 9,024,324 | 0 (decimals) |
+
+With `floats` (numbers as `double`): 0 different on 8, 9, 10, 11 except `-9777243666452067328.0` (every runtime from 3.1 to 11 is one unit in the last place away from the nearest double); on 3.1, 5, 6
+128 in all (that one included; counted over the option sets `default` and `doc`), the 16 to 17 digit integers written with `.0` that were mostly fixed in 7.0. The rounding of a decimal that `Utf8JsonReader.GetDecimal` does (half up when 29 digits fit and more follow, half to even
+when the 29th digit does not fit or the scale is above 28) differs from `decimal.Parse` (half to even for every tie): 592 cases of the random numbers show it. A recorded subset (`record_read.py`: 57,994 cases)
+is `testdata/dotnet/read-stj-dotnet.tsv.gz` in the netdecimal repository, replayed by its tests and by the Python and TypeScript tests.
 
 ## netdecimal's System.Text.Json writer against this run
 
