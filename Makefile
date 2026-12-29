@@ -11,7 +11,7 @@ ALLOW_DIRTY ?=
 export NETDECIMAL_REPO := $(NETDECIMAL)
 
 only = $(if $(ONLY),--only $(ONLY))
-.PHONY: help results parity parity-net8 accuracy perf compare check lint test bench-python bench-wire plot-perf site stj-writer stj-reader
+.PHONY: help results parity parity-net8 accuracy perf compare check lint test bench-python bench-wire plot-perf site stj-writer stj-reader newtonsoft-reader
 
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -44,8 +44,10 @@ stj-writer: ## System.Text.Json writer oracle on every installed runtime (SCALE=
 	$(UV) tools/stj_oracle/run.py writer --scale $(or $(SCALE),1) --seed $(or $(SEED),1)
 stj-reader: ## System.Text.Json reader oracle on every installed runtime (SCALE=5 is the published run, about 11.5 million cases)
 	$(UV) tools/stj_oracle/run.py reader --scale $(or $(SCALE),1) --seed $(or $(SEED),1)
+newtonsoft-reader: ## Newtonsoft.Json reader oracle on every installed runtime (SCALE=5 is the published run, about 13 million cases)
+	$(UV) tools/stj_oracle/run.py newtonsoft-reader --scale $(or $(SCALE),1) --seed $(or $(SEED),1)
 check: ## the scripts compile
-	$(UV) -m py_compile tools/stj_oracle/*.py tools/site/build.py bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
+	$(UV) -m py_compile tools/stj_oracle/*.py tools/newtonsoft_oracle/*.py tools/site/build.py bench/*.py bench/compare/*.py tools/*.py tools/*/*.py reference-app/run.py
 bench-python: ## speed of the Python package: python Decimal, pure-Python NetDecimal and the Rust-backed NetDecimal, with the shared protocol (netdecimal built next to this repository)
 	$(UV) bench/python/bench_python.py
 bench-wire: ## netdecimal.wire against plain json and orjson (orjson is information only: uv fetches it for this run)

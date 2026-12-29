@@ -13,6 +13,7 @@ Everything is measured against **real .NET** (the `System.Decimal` of the instal
 | NetDecimal Python and TypeScript vs each runtime (arithmetic, casts, JSON) | `bench/per_runtime.py` | `results/parity/net<v>.png` (+ `.json`) |
 | `System.Decimal` speed on each runtime | `bench/perf_matrix.py` | `results/perf/net<v>.png`, `dotnet_versions.png`, `dotnet.json` |
 | System.Text.Json writer and reader on .NET 3.1 to 11 (59 million and 11.5 million cases) | `tools/stj_oracle/` (`make stj-writer`, `make stj-reader`) | `results/stj/` (counts, examples, README of the differences) |
+| Newtonsoft.Json reader on .NET 3.1 to 11 (13 million cases) | `tools/newtonsoft_oracle/` (`make newtonsoft-reader`; run by `tools/stj_oracle/run.py`) | `results/newtonsoft/` (counts, examples, README of the differences and of the gap to the netdecimal reader) |
 
 ## Setup
 
@@ -27,7 +28,7 @@ Clone this repository **next to** netdecimal (or set `NETDECIMAL_REPO`), build n
     $PY bench/perf_matrix.py
     python3 bench/compare/run_compare.py --cases 200000 && $PY bench/compare/plot.py && $PY bench/compare/perf.py
 
-Every line of .NET lives here, none in netdecimal: `tools/live_oracle` (System.Decimal), `tools/wire_oracle` (Newtonsoft.Json), `tools/stj_oracle` (System.Text.Json), `tools/members` (which .NET version has which member), the generators and comparers next to them, and `tools/parity` (the run that compares both packages with .NET). The answers they record are committed in netdecimal (`testdata/dotnet/`), so its tests replay them without .NET. To record again, run the `compare_*.py` scripts of `tools/live_oracle` with `--record` and the path of the file in netdecimal's `testdata/dotnet/` (the PR into netdecimal is yours to open).
+Every line of .NET lives here, none in netdecimal: `tools/live_oracle` (System.Decimal), `tools/wire_oracle` (Newtonsoft.Json), `tools/stj_oracle` (System.Text.Json), `tools/newtonsoft_oracle` (the Newtonsoft.Json reader), `tools/members` (which .NET version has which member), the generators and comparers next to them, and `tools/parity` (the run that compares both packages with .NET). The answers they record are committed in netdecimal (`testdata/dotnet/`), so its tests replay them without .NET. To record again, run the `compare_*.py` scripts of `tools/live_oracle` with `--record` and the path of the file in netdecimal's `testdata/dotnet/` (the PR into netdecimal is yours to open).
 More .NET runtimes: `DOTNET_ORACLE_ROOT` (default `~/.dotnet-oracle`) is searched next to `/usr/bin/dotnet`; Microsoft's `dotnet-install.sh` fills it.
 
 ## Regenerate the results

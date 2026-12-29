@@ -42,7 +42,7 @@ def command(name: str) -> tuple[list[str], dict[str, str]]:
 def post(port: int, body: str) -> tuple[int, bytes]:
     request = urllib.request.Request(f"http://127.0.0.1:{port}/invoice", data=body.encode(), method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with urllib.request.urlopen(request, timeout=10) as response:  # nosec B310 - the URL is the fixed http://127.0.0.1 one above, never a file: or user scheme
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.read()

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compiled once against .NET Core 3.1 and run on every runtime (dotnet exec, fx-version): Newtonsoft.Json 13.0.3 is a netstandard2.0 library, so the same
+       assembly is read by the JsonTextReader of every runtime. The only NuGet package of the bench repository, and never a dependency of netdecimal. -->
+  <PropertyGroup>
+    <OracleFramework Condition="'$(OracleFramework)' == ''">netcoreapp3.1</OracleFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>NewtonsoftReadOracle</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TargetFramework>$(OracleFramework)</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ReadOracle.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>
